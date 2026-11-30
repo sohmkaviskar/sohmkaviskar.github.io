@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soham Kaviskar — Creative Builder</title>
+  <meta name="description" content="Creative Builder working with AI workflows, Rust desktop tools, WebGL2, and visual direction." />
+  <meta name="theme-color" content="#09090b" />
+
+  <!-- Fonts: Instrument Serif (Editorial Display), Inter / System (Body), JetBrains Mono (Meta), Caveat (Marginalia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem("portfolio-theme");
+        const root = document.documentElement;
+        if (saved === "light") {
+          root.classList.remove("dark");
+          root.classList.add("light");
+        } else {
+          root.classList.remove("light");
+          root.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Warm ambient glow behind the 3D lantern (dark mode) -->
+  <!-- Pullable Video Character Theme Toggle (Near GitHub Profile) -->
+  <div class="character-rig" id="character-rig">
+    <button
+      class="character-handle"
+      id="character-handle"
+      type="button"
+      aria-label="Pull or click character to play transformation and toggle dark and light mode"
+      title="Pull down or click to transform & switch theme"
+    >
+      <canvas id="character-anim-canvas" class="character-anim-canvas" width="240" height="248"></canvas>
+      <img
+        src="assets/denji-fallback.png"
+        alt=""
+        class="character-img"
+        id="character-fallback-img"
+        draggable="false"
+        width="204"
+        height="211"
+        hidden
+      />
+    </button>
+  </div>
+
+  <!-- Left-edge Scroll Progress Ruler (Desktop) -->
+  <aside class="scroll-ruler" id="scroll-ruler" aria-hidden="true"></aside>
+
+  <!-- Sticky Header (44px, 768px framed — Search & GitHub only) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-right">
+        <button class="icon-btn" id="cmd-trigger" type="button" aria-label="Open command palette (Ctrl+K)" title="Command Palette (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+
+        <a class="github-pill" id="header-github" href="#" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+          </svg>
+          <span id="header-github-label">sohmkaviskar</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Framed 768px Column -->
+  <main class="page-frame">
+    <!-- Top Dithered Pixel Banner -->
+    <div class="banner-wrap" aria-hidden="true">
+      <canvas id="banner-canvas"></canvas>
+      <div class="banner-fade"></div>
+    </div>
+
+    <!-- Enhanced Hero / Name Section (akoder.xyz style) -->
+    <section class="section hero-section" id="top">
+      <div class="hero-meta">
+        <img class="hero-avatar" id="hero-avatar" src="" alt="Soham Kaviskar" width="28" height="28" />
+        <span class="hero-name" id="hero-name"></span>
+        <!-- Hand-drawn Wave/Spark Sticker SVG -->
+        <span class="sticker-inline" aria-hidden="true" title="Hey!">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1.5"/>
+            <path d="M12 6.8v2.8M12 14.4v2.8M6.8 12h2.8M14.4 12h2.8M8.4 8.4l1.9 1.9M13.7 13.7l1.9 1.9M15.6 8.4l-1.9 1.9M10.3 13.7l-1.9 1.9" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="meta-dot">·</span>
+        <button class="location-pill" id="location-pill" type="button" title="Local time in Navi Mumbai">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1.5"/>
+            <ellipse cx="12" cy="12" rx="4.2" ry="9.5" stroke="#3b82f6" stroke-width="1.3"/>
+            <path d="M3 12h18M4.5 7.5h15M4.5 16.5h15" stroke="#3b82f6" stroke-width="1.2"/>
+          </svg>
+          <span id="hero-location"></span>
+          <span class="ist-clock mono" id="ist-clock"></span>
+        </button>
+      </div>
+
+      <h1 class="hero-headline" id="hero-headline"></h1>
+      <p class="hero-bio" id="hero-bio"></p>
+
+      <div class="hero-chips">
+        <span class="hero-chip">AI Workflows</span>
+        <span class="hero-chip">Rust &amp; Tauri</span>
+        <span class="hero-chip">WebGL2 / Three.js</span>
+        <span class="hero-chip">Creative Direction</span>
+      </div>
+    </section>
+
+    <div class="hatch-divider" aria-hidden="true"></div>
+
+    <!-- Work (with App Preview Thumbnails & GitHub Links) -->
+    <section class="section relative-section" id="work">
+      <div class="gutter-note gutter-right" id="gutter-work" aria-hidden="true"></div>
+      <div class="section-header">
+        <h2 class="section-title">Work</h2>
+      </div>
+      <div id="work-container"></div>
+    </section>
+
+    <div class="hatch-divider" aria-hidden="true"></div>
+
+    <!-- Creative Direction (macOS Finder Folders + Hover Preview) -->
+    <section class="section relative-section" id="creative">
+      <div class="gutter-note gutter-right" id="gutter-creative" aria-hidden="true"></div>
+      <div class="section-header">
+        <h2 class="section-title">Creative Direction</h2>
+        <span class="section-meta mono">Click a folder · hover items to preview</span>
+      </div>
+
+      <!-- macOS Finder Blue Folder Grid -->
+      <div class="finder-grid" id="finder-grid" role="tablist" aria-label="Creative categories"></div>
+
+      <!-- Active Finder Folder Drawer -->
+      <div class="finder-drawer" id="finder-drawer"></div>
+    </section>
+
+    <div class="hatch-divider" aria-hidden="true"></div>
+
+    <!-- Experience & Education -->
+    <section class="section" id="experience">
+      <div class="section-header">
+        <h2 class="section-title">Experience &amp; Education</h2>
+      </div>
+      <div class="exp-list" id="experience-container"></div>
+    </section>
+
+    <div class="hatch-divider" aria-hidden="true"></div>
+
+    <!-- Socials -->
+    <section class="section" id="socials">
+      <div class="section-header">
+        <h2 class="section-title">Socials</h2>
+      </div>
+      <div class="socials-grid" id="socials-container"></div>
+    </section>
+
+    <div class="hatch-divider" aria-hidden="true"></div>
+
+    <!-- Stack -->
+    <section class="section" id="stack">
+      <div class="section-header">
+        <h2 class="section-title">Stack</h2>
+      </div>
+      <div class="stack-table" id="stack-container"></div>
+    </section>
+
+    <div class="hatch-divider" aria-hidden="true"></div>
+
+    <!-- Greeting & Working Style -->
+    <section class="section greeting-section" id="about">
+      <div class="greeting-top">
+        <h2 class="greeting-title" id="greeting-title">Good evening !</h2>
+      </div>
+      <ul class="working-style-list" id="working-style-container"></ul>
+    </section>
+
+    <div class="hatch-divider" aria-hidden="true"></div>
+
+    <!-- Footer with Three.js 3D Globe Horizon -->
+    <footer class="site-footer">
+      <blockquote class="footer-quote">
+        <p class="quote-text" id="quote-text"></p>
+        <footer class="quote-author" id="quote-author"></footer>
+      </blockquote>
+
+      <div class="status-card">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text" id="status-text"></span>
+        <button class="status-copy-btn" id="status-copy-btn" type="button"></button>
+      </div>
+
+      <p class="footer-note" id="footer-note"></p>
+
+      <div class="footer-canvas-wrap" aria-hidden="true">
+        <canvas id="footer-canvas"></canvas>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Floating Back to Top -->
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top" title="Back to top">
+    ↑
+  </button>
+
+  <!-- Project Detail Modal (with Preview Image + GitHub Link) -->
+  <div class="modal-backdrop" id="project-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close-floating" id="modal-close" type="button" aria-label="Close modal">✕</button>
+      <div class="modal-preview" id="modal-preview-wrap" hidden>
+        <img id="modal-preview-img" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <span class="modal-year mono" id="modal-year"></span>
+        <h3 class="modal-title" id="modal-title"></h3>
+        <p class="modal-tagline" id="modal-tagline"></p>
+        <p class="modal-details" id="modal-details"></p>
+        <div class="modal-tags" id="modal-tags"></div>
+        <div class="modal-actions">
+          <a class="modal-gh-btn" id="modal-gh-link" href="#" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Hover Preview Card -->
+  <div class="hover-preview" id="hover-preview" hidden aria-hidden="true">
+    <div class="hover-preview-media">
+      <img id="hover-preview-img" src="" alt="" hidden />
+      <video id="hover-preview-video" muted loop playsinline preload="none" hidden></video>
+    </div>
+    <div class="hover-preview-meta">
+      <span class="hover-preview-title" id="hover-preview-title"></span>
+      <span class="hover-preview-tag mono" id="hover-preview-tag"></span>
+    </div>
+  </div>
+
+  <!-- Creative Lightbox Modal (Images & Videos) -->
+  <div class="modal-backdrop" id="lightbox-modal" hidden>
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+      <button class="modal-close-floating" id="lb-close" type="button" aria-label="Close preview">✕</button>
+      <div class="lb-stage">
+        <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Previous item">‹</button>
+        <img id="lb-img" src="" alt="" hidden />
+        <video id="lb-video" controls autoplay loop playsinline hidden></video>
+        <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Next item">›</button>
+      </div>
+      <div class="lb-caption">
+        <h3 class="lb-title" id="lb-title"></h3>
+        <span class="lb-cat mono" id="lb-cat"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K / Cmd+K) -->
+  <div class="modal-backdrop" id="cmd-modal" hidden>
+    <div class="cmd-card" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="cmd-input-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="text" id="cmd-input" class="cmd-input" placeholder="Type a command or search projects..." autocomplete="off" />
+        <kbd class="cmd-kbd">Esc</kbd>
+      </div>
+      <div class="cmd-list" id="cmd-list"></div>
+      <div class="cmd-footer mono">
+        <span>↑ ↓ Navigate</span>
+        <span>↵ Select</span>
+        <span>Esc Close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="three-scenes.js"></script>
+</body>
+</html>
