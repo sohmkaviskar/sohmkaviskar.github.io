@@ -161,8 +161,8 @@ img {
 }
 
 .character-anim-canvas {
-  width: 204px;
-  height: 211px;
+  width: 240px;
+  height: 248px;
   display: block;
   object-fit: contain;
   animation: charBreathe 3.2s ease-in-out infinite;
@@ -180,8 +180,8 @@ img {
 
 @media (max-width: 960px) {
   .character-anim-canvas {
-    width: 136px;
-    height: 140px;
+    width: 154px;
+    height: 159px;
   }
 }
 
@@ -249,7 +249,7 @@ img {
   max-width: var(--frame-width);
   height: 100%;
   margin: 0 auto;
-  padding: 0 212px 0 16px; /* Places Search & GitHub right beside the larger Denji character */
+  padding: 0 246px 0 16px; /* Places Search & GitHub right beside the full-size Denji character */
   border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
   display: flex;
@@ -260,7 +260,7 @@ img {
 
 @media (max-width: 640px) {
   .header-inner {
-    padding: 0 144px 0 14px;
+    padding: 0 162px 0 14px;
     justify-content: flex-start;
   }
 }

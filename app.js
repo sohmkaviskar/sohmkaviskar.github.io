@@ -787,6 +787,7 @@
     let currentPull = 0;
     let moved = false;
     let isPlayingAnim = false;
+    let isTransformed = false;
     let animRaf = 0;
 
     function drawAnimFrame(frameIdx) {
@@ -808,8 +809,11 @@
     }
 
     function playPullTransformation() {
+      const targetTransformed = !isTransformed;
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
       if (!sheetReady || reduced) {
+        isTransformed = targetTransformed;
+        drawAnimFrame(isTransformed ? TOTAL_FRAMES - 1 : 0);
         toggleTheme();
         return;
       }
@@ -824,24 +828,24 @@
 
       function step(now) {
         const elapsed = now - startTime;
-        const frame = Math.min(TOTAL_FRAMES - 1, Math.floor(elapsed / frameDuration));
+        const offset = Math.min(TOTAL_FRAMES - 1, Math.floor(elapsed / frameDuration));
+        const frame = targetTransformed ? offset : (TOTAL_FRAMES - 1 - offset);
         drawAnimFrame(frame);
 
-        if (!toggledThisRun && frame >= TRANSFORM_FRAME) {
+        if (!toggledThisRun && offset >= TRANSFORM_FRAME) {
           toggledThisRun = true;
           toggleTheme();
         }
 
-        if (frame < TOTAL_FRAMES - 1) {
+        if (offset < TOTAL_FRAMES - 1) {
           animRaf = requestAnimationFrame(step);
         } else {
-          // Hold final Chainsaw Man frame briefly, then return to idle frame 0
-          setTimeout(() => {
-            isPlayingAnim = false;
-            rig.classList.remove("playing");
-            drawAnimFrame(0);
-            updateCharacterAria();
-          }, 480);
+          // Stay on Chainsaw Man (frame 88) or Human Denji (frame 0)
+          isTransformed = targetTransformed;
+          isPlayingAnim = false;
+          rig.classList.remove("playing");
+          drawAnimFrame(isTransformed ? TOTAL_FRAMES - 1 : 0);
+          updateCharacterAria();
         }
       }
 
