@@ -25,5 +25,5 @@ Artificial Intelligence · Generative Media · Creative Direction · Product Dev
 
 ## Links
 
-- **Portfolio:** [sohmkaviskar.github.io/sohmkaviskar.io](https://sohmkaviskar.github.io/sohmkaviskar.io/)
+- **Portfolio:** [sohmkaviskar.github.io](https://sohmkaviskar.github.io/)
 - **GitHub:** [@sohmkaviskar](https://github.com/sohmkaviskar)

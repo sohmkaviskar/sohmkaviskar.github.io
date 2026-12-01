@@ -767,16 +767,34 @@
 
     const sheetImg = new Image();
     let sheetReady = false;
+
+    const idlePoster = new Image();
+    idlePoster.onload = () => {
+      if (!sheetReady && !isPlayingAnim) {
+        animCtx.clearRect(0, 0, CELL_W, CELL_H);
+        animCtx.drawImage(idlePoster, 0, 0, CELL_W, CELL_H);
+      }
+    };
+    idlePoster.src = "assets/denji-idle.webp";
+
     sheetImg.onload = () => {
       sheetReady = true;
-      drawAnimFrame(0); // Show exact idle frame from the video right away!
+      if (!isPlayingAnim) {
+        drawAnimFrame(isTransformed ? TOTAL_FRAMES - 1 : 0);
+      }
     };
     sheetImg.onerror = () => {
-      animCanvas.hidden = true;
-      const fb = $("#character-fallback-img");
-      if (fb) fb.hidden = false;
+      if (!idlePoster.complete) {
+        animCanvas.hidden = true;
+        const fb = $("#character-fallback-img");
+        if (fb) fb.hidden = false;
+      }
     };
     sheetImg.src = "assets/denji-pull-sheet.webp";
+    if (sheetImg.complete && sheetImg.naturalWidth > 0) {
+      sheetReady = true;
+      drawAnimFrame(0);
+    }
 
     const PULL_THRESHOLD = 24;
     const MAX_PULL = 48;
