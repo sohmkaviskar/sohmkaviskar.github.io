@@ -189,10 +189,12 @@
     <!-- Interactive "Feed Him !" Playground -->
     <footer class="feed-section" id="feed-him">
       <h2 class="feed-title">Feed Him !</h2>
+      <p class="feed-hint mono">Drag snacks into his mouth — or click to toss</p>
       <p class="feed-counter mono" id="feed-counter" hidden>Fed <span id="feed-count">0</span>× · yum!</p>
 
       <div class="feed-stage" id="feed-stage">
-        <button class="feed-pet-btn" id="feed-pet" type="button" aria-label="Pixel pet listening to music — click or feed food items">
+        <button class="feed-pet-btn" id="feed-pet" type="button" aria-label="Pixel pet listening to music — drag food into his mouth or click">
+          <span class="feed-mouth-aura" aria-hidden="true"></span>
           <img src="assets/figma/imgVector1.svg" alt="Cute orange music pet" width="107" height="110" draggable="false" />
         </button>
 
@@ -288,10 +290,26 @@
   <!-- Creative Lightbox Modal (Split-Panel Layout for Images & Videos) -->
   <div class="modal-backdrop" id="lightbox-modal" hidden>
     <div class="split-modal-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-      <div class="split-modal-media split-modal-media-stage">
+      <div class="split-modal-media split-modal-media-stage" id="lb-media-stage">
         <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Previous item">‹</button>
         <img id="lb-img" src="" alt="" hidden />
-        <video id="lb-video" controls autoplay loop playsinline hidden></video>
+        <video id="lb-video" autoplay loop playsinline preload="metadata" hidden></video>
+
+        <!-- Custom Video Player Overlay & Controls -->
+        <div class="vp-status" id="vp-status" hidden aria-hidden="true">
+          <span class="vp-status-pill" id="vp-status-icon">▶</span>
+        </div>
+
+        <div class="vp-controls" id="vp-controls" hidden>
+          <button class="vp-btn" id="vp-play" type="button" aria-label="Play or pause video" title="Play / Pause (Space)">⏸</button>
+          <span class="vp-time mono" id="vp-time">0:00 / 0:00</span>
+          <input class="vp-seek" id="vp-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek video timeline" />
+          <button class="vp-btn vp-speed mono" id="vp-speed" type="button" aria-label="Playback speed" title="Cycle playback speed">1×
+          </button>
+          <button class="vp-btn" id="vp-mute" type="button" aria-label="Mute or unmute video" title="Mute / Unmute (M)">🔊</button>
+          <button class="vp-btn" id="vp-fs" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F)">⛶</button>
+        </div>
+
         <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Next item">›</button>
       </div>
 

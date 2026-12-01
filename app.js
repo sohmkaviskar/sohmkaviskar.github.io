@@ -580,7 +580,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // 6. INTERACTIVE "FEED HIM !" PLAYGROUND (Disney Arcs + Squash & Stretch)
+  // 6. INTERACTIVE "FEED HIM !" PLAYGROUND (Drag-to-Mouth + Parabolic Arcs)
   // -------------------------------------------------------------------------
   function initFeedHim() {
     const stage = $("#feed-stage");
@@ -591,51 +591,78 @@
 
     let fedCount = 0;
 
-    function feedPet(foodEl, foodName) {
-      if (foodEl.classList.contains("is-eating")) return;
+    function spawnFoodSparkles(cx, cy) {
+      const colors = ["#fbbf24", "#f97316", "#f43f5e", "#fde047"];
+      for (let i = 0; i < 6; i++) {
+        const dot = document.createElement("span");
+        dot.className = "feed-sparkle";
+        const angle = (i / 6) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        const dist = 26 + Math.random() * 24;
+        dot.style.left = `${Math.round(cx)}px`;
+        dot.style.top = `${Math.round(cy)}px`;
+        dot.style.background = colors[i % colors.length];
+        dot.style.setProperty("--sx", `${Math.round(Math.cos(angle) * dist)}px`);
+        dot.style.setProperty("--sy", `${Math.round(Math.sin(angle) * dist - 10)}px`);
+        stage.appendChild(dot);
+        setTimeout(() => dot.remove(), 620);
+      }
+    }
 
+    function completeFeed(foodEl, foodName) {
       const stageRect = stage.getBoundingClientRect();
+      const petRect = pet.getBoundingClientRect();
+      const mouthX = petRect.left - stageRect.left + petRect.width / 2;
+      const mouthY = petRect.top - stageRect.top + petRect.height * 0.56;
+
+      fedCount += 1;
+      if (counterWrap && counterVal) {
+        counterVal.textContent = String(fedCount);
+        counterWrap.hidden = false;
+      }
+
+      pet.classList.remove("is-anticipation", "is-mouth-open", "is-happy");
+      void pet.offsetWidth;
+      pet.classList.add("is-happy");
+
+      spawnFoodSparkles(mouthX, mouthY);
+
+      const yum = document.createElement("span");
+      yum.className = "feed-yum mono";
+      yum.textContent = `+1 ${foodName}!`;
+      yum.style.left = `${Math.round(mouthX)}px`;
+      yum.style.top = `${Math.round(petRect.top - stageRect.top - 8)}px`;
+      stage.appendChild(yum);
+      setTimeout(() => yum.remove(), 950);
+
+      // Respawn snack with spring pop after chew
+      setTimeout(() => {
+        foodEl.style.transform = "";
+        foodEl.style.opacity = "";
+        foodEl.classList.remove("is-eating", "is-dragging");
+        foodEl.classList.add("is-respawning");
+        setTimeout(() => foodEl.classList.remove("is-respawning"), 420);
+      }, 480);
+    }
+
+    function tossFoodArc(foodEl, foodName) {
+      if (foodEl.classList.contains("is-eating")) return;
       const petRect = pet.getBoundingClientRect();
       const foodRect = foodEl.getBoundingClientRect();
 
       const dx = petRect.left + petRect.width / 2 - (foodRect.left + foodRect.width / 2);
-      const dy = petRect.top + petRect.height / 2 - (foodRect.top + foodRect.height / 2);
+      const dy = petRect.top + petRect.height * 0.58 - (foodRect.top + foodRect.height / 2);
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
       foodEl.classList.add("is-eating");
-
-      // Disney Anticipation: pet dips briefly before catching snack
       pet.classList.remove("is-happy", "is-anticipation");
       void pet.offsetWidth;
       pet.classList.add("is-anticipation");
 
-      const finishBite = () => {
-        fedCount += 1;
-        if (counterWrap && counterVal) {
-          counterVal.textContent = String(fedCount);
-          counterWrap.hidden = false;
-        }
-
-        pet.classList.remove("is-anticipation", "is-happy");
-        void pet.offsetWidth;
-        pet.classList.add("is-happy");
-
-        const yum = document.createElement("span");
-        yum.className = "feed-yum mono";
-        yum.textContent = `+1 ${foodName}!`;
-        yum.style.left = `${Math.round(petRect.left - stageRect.left + petRect.width / 2)}px`;
-        yum.style.top = `${Math.round(petRect.top - stageRect.top - 6)}px`;
-        stage.appendChild(yum);
-        setTimeout(() => yum.remove(), 950);
-      };
-
       if (reduced) {
-        finishBite();
-        setTimeout(() => foodEl.classList.remove("is-eating"), 250);
+        completeFeed(foodEl, foodName);
         return;
       }
 
-      // Parabolic Bezier Arc (Disney Arcs + Slow-In impact)
       const peakLift = Math.max(54, Math.abs(dx) * 0.24);
       const ctrlX = dx * 0.45;
       const ctrlY = Math.min(0, dy) - peakLift;
@@ -645,7 +672,6 @@
 
       function arcStep(now) {
         const raw = Math.min(1, (now - start) / dur);
-        // Slow-in curve into the bite
         const t = raw * raw * (1.6 - 0.6 * raw);
         const omt = 1 - t;
         const x = 2 * omt * t * ctrlX + t * t * dx;
@@ -660,22 +686,104 @@
         if (raw < 1) {
           requestAnimationFrame(arcStep);
         } else {
-          finishBite();
-          setTimeout(() => {
-            foodEl.style.transform = "";
-            foodEl.style.opacity = "";
-            foodEl.classList.remove("is-eating");
-          }, 520);
+          completeFeed(foodEl, foodName);
         }
       }
 
       requestAnimationFrame(arcStep);
     }
 
+    // Pointer Drag-to-Mouth + Click-to-Toss on every food item
     $$(".food-item", stage).forEach((btn) => {
-      btn.addEventListener("click", () => {
-        feedPet(btn, btn.dataset.food || "snack");
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let curDx = 0;
+      let curDy = 0;
+
+      function getMouthDistance(foodClientX, foodClientY) {
+        const petRect = pet.getBoundingClientRect();
+        const mx = petRect.left + petRect.width / 2;
+        const my = petRect.top + petRect.height * 0.58;
+        return Math.hypot(foodClientX - mx, foodClientY - my);
+      }
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        if (btn.classList.contains("is-eating")) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        curDx = 0;
+        curDy = 0;
+        btn.classList.add("is-dragging");
+        btn.setPointerCapture(e.pointerId);
       });
+
+      btn.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        curDx = e.clientX - startX;
+        curDy = e.clientY - startY;
+        if (Math.abs(curDx) > 6 || Math.abs(curDy) > 6) moved = true;
+
+        const tilt = Math.max(-14, Math.min(14, curDx * 0.08));
+        btn.style.transform = `translate3d(${curDx.toFixed(1)}px, ${curDy.toFixed(1)}px, 0) scale(1.16) rotate(${tilt.toFixed(1)}deg)`;
+
+        const r = btn.getBoundingClientRect();
+        const dist = getMouthDistance(r.left + r.width / 2, r.top + r.height / 2);
+        pet.classList.toggle("is-mouth-open", dist < 125);
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
+        pet.classList.remove("is-mouth-open");
+
+        if (!moved) {
+          btn.classList.remove("is-dragging");
+          btn.style.transform = "";
+          tossFoodArc(btn, btn.dataset.food || "snack");
+          return;
+        }
+
+        const r = btn.getBoundingClientRect();
+        const petRect = pet.getBoundingClientRect();
+        const fx = r.left + r.width / 2;
+        const fy = r.top + r.height / 2;
+        const mx = petRect.left + petRect.width / 2;
+        const my = petRect.top + petRect.height * 0.58;
+        const dist = Math.hypot(fx - mx, fy - my);
+
+        if (dist < 105) {
+          // Dropped inside mouth zone -> swallow into mouth!
+          btn.classList.remove("is-dragging");
+          btn.classList.add("is-eating");
+          const snapDx = curDx + (mx - fx);
+          const snapDy = curDy + (my - fy);
+          btn.style.transition = "transform 0.16s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.16s ease";
+          btn.style.transform = `translate3d(${snapDx.toFixed(1)}px, ${snapDy.toFixed(1)}px, 0) scale(0.12)`;
+          btn.style.opacity = "0";
+          setTimeout(() => {
+            btn.style.transition = "";
+            completeFeed(btn, btn.dataset.food || "snack");
+          }, 160);
+        } else {
+          // Dropped outside mouth -> spring back smoothly
+          btn.classList.remove("is-dragging");
+          btn.style.transition = "transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1)";
+          btn.style.transform = "translate3d(0px, 0px, 0)";
+          setTimeout(() => {
+            btn.style.transition = "";
+            btn.style.transform = "";
+          }, 370);
+        }
+      }
+
+      btn.addEventListener("pointerup", endDrag);
+      btn.addEventListener("pointercancel", endDrag);
     });
 
     pet.addEventListener("click", () => {
@@ -767,6 +875,8 @@
 
     const img = $("#lb-img");
     const vid = $("#lb-video");
+    const vpControls = $("#vp-controls");
+    const vpStatus = $("#vp-status");
     const mediaPane = img?.parentElement;
 
     if (mediaPane && dir !== 0) {
@@ -779,12 +889,18 @@
       img.hidden = true;
       img.removeAttribute("src");
       vid.hidden = false;
+      if (vpControls) vpControls.hidden = false;
+      if (vpStatus) vpStatus.hidden = true;
+      vid.playbackRate = window.__vpSpeed || 1;
       vid.src = item.src;
       vid.play().catch(() => {});
+      window.__syncVideoUI?.();
     } else {
       vid.pause();
       vid.hidden = true;
       vid.removeAttribute("src");
+      if (vpControls) vpControls.hidden = true;
+      if (vpStatus) vpStatus.hidden = true;
       img.hidden = false;
       img.src = item.src;
       img.alt = item.title;
@@ -808,7 +924,131 @@
     const vid = $("#lb-video");
     vid.pause();
     vid.removeAttribute("src");
+    const vpControls = $("#vp-controls");
+    const vpStatus = $("#vp-status");
+    if (vpControls) vpControls.hidden = true;
+    if (vpStatus) vpStatus.hidden = true;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
     $("#lightbox-modal").hidden = true;
+  }
+
+  // Custom Cinematic Video Player Controller
+  function initCustomVideoPlayer() {
+    const stage = $("#lb-media-stage");
+    const vid = $("#lb-video");
+    const playBtn = $("#vp-play");
+    const seek = $("#vp-seek");
+    const timeEl = $("#vp-time");
+    const muteBtn = $("#vp-mute");
+    const speedBtn = $("#vp-speed");
+    const fsBtn = $("#vp-fs");
+    const statusWrap = $("#vp-status");
+    const statusIcon = $("#vp-status-icon");
+    if (!vid || !playBtn || !seek) return;
+
+    const speeds = [1, 1.5, 2, 0.5];
+    let speedIdx = 0;
+    let statusTimer = 0;
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function flashStatus(symbol) {
+      if (!statusWrap || !statusIcon) return;
+      statusIcon.textContent = symbol;
+      statusWrap.hidden = false;
+      statusWrap.classList.remove("is-pop");
+      void statusWrap.offsetWidth;
+      statusWrap.classList.add("is-pop");
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => {
+        statusWrap.hidden = true;
+      }, 420);
+    }
+
+    function syncVideoUI() {
+      const playing = !vid.paused && !vid.ended;
+      playBtn.textContent = playing ? "⏸" : "▶";
+      muteBtn.textContent = vid.muted || vid.volume === 0 ? "🔇" : "🔊";
+      const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;
+      const pct = dur ? (vid.currentTime / dur) * 100 : 0;
+      seek.value = pct.toFixed(2);
+      seek.style.setProperty("--vp-prog", `${pct.toFixed(2)}%`);
+      timeEl.textContent = `${fmtTime(vid.currentTime)} / ${fmtTime(dur)}`;
+      if (stage) stage.classList.toggle("is-paused", !playing);
+    }
+    window.__syncVideoUI = syncVideoUI;
+
+    function togglePlay() {
+      if (vid.hidden) return;
+      if (vid.paused) {
+        vid.play().catch(() => {});
+        flashStatus("▶");
+      } else {
+        vid.pause();
+        flashStatus("⏸");
+      }
+      syncVideoUI();
+    }
+    window.__toggleLightboxVideoPlay = togglePlay;
+
+    function toggleMute() {
+      if (vid.hidden) return;
+      vid.muted = !vid.muted;
+      syncVideoUI();
+    }
+    window.__toggleLightboxVideoMute = toggleMute;
+
+    function toggleFullscreen() {
+      if (!stage || vid.hidden) return;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      } else {
+        stage.requestFullscreen?.().catch(() => {});
+      }
+    }
+    window.__toggleLightboxVideoFs = toggleFullscreen;
+
+    playBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
+    vid.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
+    muteBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMute(); });
+    fsBtn?.addEventListener("click", (e) => { e.stopPropagation(); toggleFullscreen(); });
+
+    speedBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speedIdx = (speedIdx + 1) % speeds.length;
+      const nextRate = speeds[speedIdx];
+      window.__vpSpeed = nextRate;
+      vid.playbackRate = nextRate;
+      speedBtn.textContent = `${nextRate}×`;
+    });
+
+    seek.addEventListener("input", (e) => {
+      e.stopPropagation();
+      const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;
+      if (dur) vid.currentTime = (parseFloat(seek.value) / 100) * dur;
+      syncVideoUI();
+    });
+
+    vid.addEventListener("timeupdate", syncVideoUI);
+    vid.addEventListener("loadedmetadata", syncVideoUI);
+    vid.addEventListener("play", syncVideoUI);
+    vid.addEventListener("pause", syncVideoUI);
+    vid.addEventListener("waiting", () => {
+      if (!vid.hidden && statusWrap && statusIcon) {
+        statusIcon.textContent = "⏳";
+        statusWrap.hidden = false;
+      }
+    });
+    vid.addEventListener("canplay", () => {
+      if (statusWrap && statusIcon?.textContent === "⏳") statusWrap.hidden = true;
+    });
   }
 
   // Command Palette
@@ -937,6 +1177,7 @@
   renderSocials();
   renderStack();
   initFeedHim();
+  initCustomVideoPlayer();
   initScrollReveals();
   initBackToTop();
 
@@ -984,6 +1225,14 @@
     if (!$("#lightbox-modal").hidden) {
       if (e.key === "ArrowLeft") openLightbox(activeLbFolder, activeLbIndex - 1, -1);
       else if (e.key === "ArrowRight") openLightbox(activeLbFolder, activeLbIndex + 1, 1);
+      else if (e.key === " " && !$("#lb-video").hidden) {
+        e.preventDefault();
+        window.__toggleLightboxVideoPlay?.();
+      } else if (e.key.toLowerCase() === "m" && !$("#lb-video").hidden) {
+        window.__toggleLightboxVideoMute?.();
+      } else if (e.key.toLowerCase() === "f" && !$("#lb-video").hidden) {
+        window.__toggleLightboxVideoFs?.();
+      }
       return;
     }
 
