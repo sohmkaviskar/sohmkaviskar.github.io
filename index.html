@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Soham Kaviskar — Creative Builder</title>
-  <meta name="description" content="Creative Builder working with AI workflows, Rust desktop tools, WebGL2, and visual direction." />
+  <meta name="description" content="Creative Builder with 3+ years of hands-on experience across AI workflows, Rust desktop software, WebGL2 graphics, and generative visual direction." />
   <meta name="theme-color" content="#09090b" />
 
-  <!-- Fonts: Instrument Serif (Editorial Display), Inter / System (Body), JetBrains Mono (Meta), Caveat (Marginalia) -->
+  <!-- Fonts: Instrument Serif (Editorial Display), Inter / System (Body), JetBrains Mono (Meta) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <script>
     (function () {
@@ -31,184 +31,204 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Warm ambient glow behind the 3D lantern (dark mode) -->
-  <!-- Pullable Video Character Theme Toggle (Near GitHub Profile) -->
-  <div class="character-rig" id="character-rig">
-    <button
-      class="character-handle"
-      id="character-handle"
-      type="button"
-      aria-label="Pull or click character to play transformation and toggle dark and light mode"
-      title="Pull down or click to transform & switch theme"
-    >
-      <canvas id="character-anim-canvas" class="character-anim-canvas" width="240" height="248"></canvas>
-      <img
-        src="assets/denji-fallback.png"
-        alt=""
-        class="character-img"
-        id="character-fallback-img"
-        draggable="false"
-        width="204"
-        height="211"
-        hidden
-      />
-    </button>
-  </div>
-
-  <!-- Left-edge Scroll Progress Ruler (Desktop) -->
-  <aside class="scroll-ruler" id="scroll-ruler" aria-hidden="true"></aside>
-
-  <!-- Sticky Header (44px, 768px framed — Search & GitHub only) -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="header-right">
-        <button class="icon-btn" id="cmd-trigger" type="button" aria-label="Open command palette (Ctrl+K)" title="Command Palette (Ctrl+K)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-        </button>
-
-        <a class="github-pill" id="header-github" href="#" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
-          </svg>
-          <span id="header-github-label">sohmkaviskar</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Framed 768px Column -->
   <main class="page-frame">
-    <!-- Top Dithered Pixel Banner -->
-    <div class="banner-wrap" aria-hidden="true">
-      <canvas id="banner-canvas"></canvas>
-      <div class="banner-fade"></div>
-    </div>
+    <!-- Top Red Banner + Interactive 3D Minecraft Denji (No Video Needed) -->
+    <section class="top-banner-wrap" aria-label="Exploring Magic Banner">
+      <div class="top-banner-bar">
+        <span class="banner-word banner-word-left">Exploring</span>
+        <span class="banner-word banner-word-right">Magic</span>
+      </div>
 
-    <!-- Enhanced Hero / Name Section (akoder.xyz style) -->
+      <div class="denji-stage" id="denji-stage"></div>
+      <button
+        class="denji-handle"
+        id="denji-handle"
+        type="button"
+        aria-label="Click or pull down 3D Denji to transform into Chainsaw Man and toggle theme"
+        title="Click or pull down to transform Denji"
+      >
+        <img
+          src="assets/denji-fallback.png"
+          alt="Denji"
+          class="character-img"
+          id="character-fallback-img"
+          draggable="false"
+          hidden
+        />
+      </button>
+    </section>
+
+    <!-- Hero Section -->
     <section class="section hero-section" id="top">
       <div class="hero-meta">
-        <img class="hero-avatar" id="hero-avatar" src="" alt="Soham Kaviskar" width="28" height="28" />
-        <span class="hero-name" id="hero-name"></span>
-        <!-- Hand-drawn Wave/Spark Sticker SVG -->
-        <span class="sticker-inline" aria-hidden="true" title="Hey!">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9.5" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1.5"/>
-            <path d="M12 6.8v2.8M12 14.4v2.8M6.8 12h2.8M14.4 12h2.8M8.4 8.4l1.9 1.9M13.7 13.7l1.9 1.9M15.6 8.4l-1.9 1.9M10.3 13.7l-1.9 1.9" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
+        <img class="hero-avatar" id="hero-avatar" src="assets/figma/imgImageSohamKaviskar.png" alt="Soham Kaviskar" width="28" height="28" />
+        <span class="hero-name" id="hero-name">Soham Kaviskar</span>
+        <span class="sticker-inline" aria-hidden="true">
+          <img src="assets/figma/imgIcon.svg" alt="" width="18" height="18" />
         </span>
-        <span class="meta-dot">·</span>
+        <span class="hero-meta-gap" aria-hidden="true"></span>
         <button class="location-pill" id="location-pill" type="button" title="Local time in Navi Mumbai">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="1.5"/>
-            <ellipse cx="12" cy="12" rx="4.2" ry="9.5" stroke="#3b82f6" stroke-width="1.3"/>
-            <path d="M3 12h18M4.5 7.5h15M4.5 16.5h15" stroke="#3b82f6" stroke-width="1.2"/>
-          </svg>
-          <span id="hero-location"></span>
+          <img src="assets/figma/imgIcon1.svg" alt="" width="14" height="14" aria-hidden="true" />
+          <span id="hero-location">Navi Mumbai, India</span>
           <span class="ist-clock mono" id="ist-clock"></span>
         </button>
       </div>
 
-      <h1 class="hero-headline" id="hero-headline"></h1>
+      <div class="hero-headline-wrap">
+        <h1 class="hero-headline" id="hero-headline">
+          <span class="headline-line-1">
+            <span class="headline-sans">Exploring</span>
+            <span class="headline-serif">Building</span>
+          </span>
+          <span class="headline-line-2 headline-serif">New Possibilities.</span>
+        </h1>
+        <img
+          class="hero-mascot"
+          id="hero-mascot"
+          src="assets/figma/imgVector.svg"
+          alt="Pixel laptop mascot"
+          width="111"
+          height="91"
+          title="Boop!"
+        />
+      </div>
+
       <p class="hero-bio" id="hero-bio"></p>
 
       <div class="hero-chips">
+        <span class="hero-chip">Creative Direction</span>
+        <span class="hero-chip">WebGL2 / Three.js</span>
         <span class="hero-chip">AI Workflows</span>
         <span class="hero-chip">Rust &amp; Tauri</span>
-        <span class="hero-chip">WebGL2 / Three.js</span>
-        <span class="hero-chip">Creative Direction</span>
       </div>
     </section>
 
-    <div class="hatch-divider" aria-hidden="true"></div>
-
-    <!-- Work (with App Preview Thumbnails & GitHub Links) -->
-    <section class="section relative-section" id="work">
-      <div class="gutter-note gutter-right" id="gutter-work" aria-hidden="true"></div>
-      <div class="section-header">
-        <h2 class="section-title">Work</h2>
+    <!-- Work -->
+    <section class="section" id="work">
+      <div class="section-header-decorated">
+        <span class="section-title-group">
+          <img class="section-sticker sticker-work" src="assets/figma/sticker-work.png" alt="" width="29" height="26" aria-hidden="true" />
+          <h2 class="section-title">Work</h2>
+        </span>
       </div>
       <div id="work-container"></div>
     </section>
 
-    <div class="hatch-divider" aria-hidden="true"></div>
-
-    <!-- Creative Direction (macOS Finder Folders + Hover Preview) -->
-    <section class="section relative-section" id="creative">
-      <div class="gutter-note gutter-right" id="gutter-creative" aria-hidden="true"></div>
-      <div class="section-header">
-        <h2 class="section-title">Creative Direction</h2>
-        <span class="section-meta mono">Click a folder · hover items to preview</span>
+    <!-- Creative Direction -->
+    <section class="section" id="creative">
+      <div class="section-header-decorated">
+        <span class="section-title-group">
+          <img class="section-sticker sticker-creative" src="assets/figma/sticker-creative.png" alt="" width="56" height="40" aria-hidden="true" />
+          <h2 class="section-title">Creative Direction</h2>
+        </span>
       </div>
 
       <!-- macOS Finder Blue Folder Grid -->
       <div class="finder-grid" id="finder-grid" role="tablist" aria-label="Creative categories"></div>
 
-      <!-- Active Finder Folder Drawer -->
-      <div class="finder-drawer" id="finder-drawer"></div>
+      <!-- Active Finder Folder Drawer + Desk Prop -->
+      <div class="finder-drawer-stage">
+        <div class="finder-drawer" id="finder-drawer"></div>
+        <div class="creative-prop-wrap" aria-hidden="true">
+          <img class="creative-prop-desk" src="assets/figma/prop-desk.png" alt="" width="393" height="190" />
+        </div>
+      </div>
     </section>
-
-    <div class="hatch-divider" aria-hidden="true"></div>
 
     <!-- Experience & Education -->
     <section class="section" id="experience">
-      <div class="section-header">
-        <h2 class="section-title">Experience &amp; Education</h2>
+      <div class="section-header-decorated">
+        <span class="section-title-group">
+          <img class="section-sticker sticker-experience" src="assets/figma/sticker-experience.png" alt="" width="48" height="40" aria-hidden="true" />
+          <h2 class="section-title">Experience &amp; Education</h2>
+        </span>
       </div>
       <div class="exp-list" id="experience-container"></div>
     </section>
 
-    <div class="hatch-divider" aria-hidden="true"></div>
-
-    <!-- Socials -->
-    <section class="section" id="socials">
-      <div class="section-header">
-        <h2 class="section-title">Socials</h2>
-      </div>
-      <div class="socials-grid" id="socials-container"></div>
-    </section>
-
-    <div class="hatch-divider" aria-hidden="true"></div>
-
     <!-- Stack -->
     <section class="section" id="stack">
-      <div class="section-header">
-        <h2 class="section-title">Stack</h2>
+      <div class="section-header-decorated">
+        <span class="section-title-group">
+          <img class="section-sticker sticker-stack" src="assets/figma/sticker-stack.png" alt="" width="41" height="34" aria-hidden="true" />
+          <h2 class="section-title">Stack</h2>
+        </span>
       </div>
       <div class="stack-table" id="stack-container"></div>
     </section>
 
-    <div class="hatch-divider" aria-hidden="true"></div>
-
-    <!-- Greeting & Working Style -->
-    <section class="section greeting-section" id="about">
-      <div class="greeting-top">
-        <h2 class="greeting-title" id="greeting-title">Good evening !</h2>
+    <!-- Socials -->
+    <section class="section" id="socials">
+      <div class="section-header-decorated">
+        <span class="section-title-group">
+          <img class="section-sticker sticker-socials" src="assets/figma/sticker-socials.png" alt="" width="59" height="53" aria-hidden="true" />
+          <h2 class="section-title">Socials</h2>
+        </span>
       </div>
-      <ul class="working-style-list" id="working-style-container"></ul>
+      <div class="socials-grid" id="socials-container"></div>
     </section>
 
-    <div class="hatch-divider" aria-hidden="true"></div>
-
-    <!-- Footer with Three.js 3D Globe Horizon -->
-    <footer class="site-footer">
-      <blockquote class="footer-quote">
-        <p class="quote-text" id="quote-text"></p>
-        <footer class="quote-author" id="quote-author"></footer>
-      </blockquote>
-
-      <div class="status-card">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span class="status-text" id="status-text"></span>
-        <button class="status-copy-btn" id="status-copy-btn" type="button"></button>
+    <!-- Quote & Credit -->
+    <section class="section quote-section">
+      <div class="quote-wrap">
+        <blockquote class="footer-quote">
+          <p class="quote-text" id="quote-text"></p>
+        </blockquote>
+        <img
+          class="quote-sticker"
+          src="assets/figma/sticker-quote.png"
+          alt=""
+          width="138"
+          height="125"
+          aria-hidden="true"
+        />
       </div>
-
       <p class="footer-note" id="footer-note"></p>
+    </section>
 
-      <div class="footer-canvas-wrap" aria-hidden="true">
-        <canvas id="footer-canvas"></canvas>
+    <!-- Interactive "Feed Him !" Playground -->
+    <footer class="feed-section" id="feed-him">
+      <h2 class="feed-title">Feed Him !</h2>
+      <p class="feed-counter mono" id="feed-counter" hidden>Fed <span id="feed-count">0</span>× · yum!</p>
+
+      <div class="feed-stage" id="feed-stage">
+        <button class="feed-pet-btn" id="feed-pet" type="button" aria-label="Pixel pet listening to music — click or feed food items">
+          <img src="assets/figma/imgVector1.svg" alt="Cute orange music pet" width="107" height="110" draggable="false" />
+        </button>
+
+        <button class="food-item food-drumstick" type="button" data-food="Chicken Drumstick" aria-label="Feed Chicken Drumstick">
+          <img src="assets/figma/imgChickenDrumstick.png" alt="" width="61" height="66" draggable="false" />
+        </button>
+        <button class="food-item food-noodle" type="button" data-food="Ramen Bowl" aria-label="Feed Ramen Bowl">
+          <img src="assets/figma/imgNoodleBowl.png" alt="" width="74" height="64" draggable="false" />
+        </button>
+        <button class="food-item food-burger" type="button" data-food="Cheeseburger" aria-label="Feed Cheeseburger">
+          <img src="assets/figma/imgCheeseburger.png" alt="" width="64" height="57" draggable="false" />
+        </button>
+        <button class="food-item food-samosas" type="button" data-food="Samosas" aria-label="Feed Samosas">
+          <img src="assets/figma/imgSamosas.png" alt="" width="61" height="51" draggable="false" />
+        </button>
+        <button class="food-item food-pizza" type="button" data-food="Pizza Slice" aria-label="Feed Pizza Slice">
+          <img src="assets/figma/imgPizzaSliceAndBox.png" alt="" width="80" height="64" draggable="false" />
+        </button>
+        <button class="food-item food-dosa" type="button" data-food="Masala Dosa" aria-label="Feed Masala Dosa">
+          <img src="assets/figma/imgDosaWithChutneys.png" alt="" width="97" height="70" draggable="false" />
+        </button>
+        <button class="food-item food-gulab" type="button" data-food="Gulab Jamun" aria-label="Feed Gulab Jamun">
+          <img src="assets/figma/imgGulabJamun.png" alt="" width="53" height="42" draggable="false" />
+        </button>
+        <button class="food-item food-paneer" type="button" data-food="Paneer Tikka" aria-label="Feed Paneer Tikka">
+          <img src="assets/figma/imgPaneerTikkaSkewer.png" alt="" width="86" height="55" draggable="false" />
+        </button>
+        <button class="food-item food-soda" type="button" data-food="Soft Drink" aria-label="Feed Soft Drink">
+          <img src="assets/figma/imgSoftDrink.png" alt="" width="40" height="72" draggable="false" />
+        </button>
+        <button class="food-item food-bucket" type="button" data-food="Chicken Bucket" aria-label="Feed Chicken Bucket">
+          <img src="assets/figma/imgChickenBucket.png" alt="" width="71" height="78" draggable="false" />
+        </button>
+        <button class="food-item food-coffee" type="button" data-food="Coffee & Doughnut" aria-label="Feed Coffee & Doughnut">
+          <img src="assets/figma/imgCoffeeAndDoughnut.png" alt="" width="75" height="69" draggable="false" />
+        </button>
       </div>
     </footer>
   </main>
@@ -218,23 +238,38 @@
     ↑
   </button>
 
-  <!-- Project Detail Modal (with Preview Image + GitHub Link) -->
+  <!-- Project Detail Modal (Split-Panel Layout) -->
   <div class="modal-backdrop" id="project-modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal-close-floating" id="modal-close" type="button" aria-label="Close modal">✕</button>
-      <div class="modal-preview" id="modal-preview-wrap" hidden>
-        <img id="modal-preview-img" src="" alt="" />
-      </div>
-      <div class="modal-body">
-        <span class="modal-year mono" id="modal-year"></span>
-        <h3 class="modal-title" id="modal-title"></h3>
-        <p class="modal-tagline" id="modal-tagline"></p>
-        <p class="modal-details" id="modal-details"></p>
-        <div class="modal-tags" id="modal-tags"></div>
-        <div class="modal-actions">
-          <a class="modal-gh-btn" id="modal-gh-link" href="#" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+    <div class="split-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="split-modal-media" id="modal-preview-wrap">
+        <img id="modal-preview-img" src="" alt="" hidden />
+        <div class="split-modal-placeholder" id="modal-preview-placeholder" hidden>
+          <span class="mono" id="modal-placeholder-label">AI WORKFLOWS</span>
         </div>
       </div>
+
+      <aside class="split-modal-sidebar">
+        <div class="split-modal-top">
+          <button class="split-modal-close" id="modal-close" type="button" aria-label="Close modal">✕</button>
+        </div>
+
+        <div class="split-modal-content">
+          <p class="split-modal-details" id="modal-details"></p>
+          <p class="split-modal-tagline" id="modal-tagline"></p>
+
+          <div class="split-modal-meta-row">
+            <div class="split-modal-title-group">
+              <h3 class="split-modal-title" id="modal-title"></h3>
+              <span class="split-modal-year" id="modal-year"></span>
+            </div>
+            <div class="split-modal-tags" id="modal-tags"></div>
+          </div>
+        </div>
+
+        <div class="split-modal-actions">
+          <a class="split-modal-btn" id="modal-gh-link" href="#" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+        </div>
+      </aside>
     </div>
   </div>
 
@@ -250,20 +285,38 @@
     </div>
   </div>
 
-  <!-- Creative Lightbox Modal (Images & Videos) -->
+  <!-- Creative Lightbox Modal (Split-Panel Layout for Images & Videos) -->
   <div class="modal-backdrop" id="lightbox-modal" hidden>
-    <div class="lightbox-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
-      <button class="modal-close-floating" id="lb-close" type="button" aria-label="Close preview">✕</button>
-      <div class="lb-stage">
+    <div class="split-modal-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+      <div class="split-modal-media split-modal-media-stage">
         <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Previous item">‹</button>
         <img id="lb-img" src="" alt="" hidden />
         <video id="lb-video" controls autoplay loop playsinline hidden></video>
         <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Next item">›</button>
       </div>
-      <div class="lb-caption">
-        <h3 class="lb-title" id="lb-title"></h3>
-        <span class="lb-cat mono" id="lb-cat"></span>
-      </div>
+
+      <aside class="split-modal-sidebar">
+        <div class="split-modal-top">
+          <button class="split-modal-close" id="lb-close" type="button" aria-label="Close preview">✕</button>
+        </div>
+
+        <div class="split-modal-content">
+          <p class="split-modal-details" id="lb-desc"></p>
+          <p class="split-modal-tagline" id="lb-folder-subtitle"></p>
+
+          <div class="split-modal-meta-row">
+            <div class="split-modal-title-group">
+              <h3 class="split-modal-title" id="lb-title"></h3>
+              <span class="split-modal-year" id="lb-cat"></span>
+            </div>
+            <div class="split-modal-tags" id="lb-tags"></div>
+          </div>
+        </div>
+
+        <div class="split-modal-actions">
+          <a class="split-modal-btn" id="lb-open-raw" href="#" target="_blank" rel="noopener noreferrer">Open File ↗</a>
+        </div>
+      </aside>
     </div>
   </div>
 
@@ -292,6 +345,6 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
-  <script type="module" src="three-scenes.js"></script>
+  <script type="module" src="denji-3d.js"></script>
 </body>
 </html>

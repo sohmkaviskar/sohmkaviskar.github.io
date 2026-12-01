@@ -28,40 +28,28 @@
   }
 
   function renderProfile() {
-    $("#hero-avatar").src = DATA.profile.avatarUrl;
-    $("#hero-name").textContent = DATA.profile.name;
-    $("#hero-location").textContent = DATA.profile.location;
+    const avatar = $("#hero-avatar");
+    if (avatar) avatar.src = DATA.profile.avatarUrl;
+    const heroName = $("#hero-name");
+    if (heroName) heroName.textContent = DATA.profile.name;
+    const heroLoc = $("#hero-location");
+    if (heroLoc) heroLoc.textContent = DATA.profile.location;
 
-    // Word-by-word blur reveal headline
-    const words = DATA.profile.headline.split(/\s+/);
-    $("#hero-headline").innerHTML = words
-      .map(
-        (w, i) =>
-          `<span class="hero-word" style="animation-delay:${i * 55}ms">${escapeHtml(w)}</span>`
-      )
-      .join(" ");
-
-    $("#hero-bio").textContent = DATA.profile.bio;
+    const heroBio = $("#hero-bio");
+    if (heroBio) heroBio.textContent = DATA.profile.bio;
     document.title = `${DATA.profile.name} — Creative Builder`;
 
-    $("#header-github").href = DATA.github.url;
-    $("#header-github-label").textContent = DATA.github.label;
-
-    $("#quote-text").textContent = `"${DATA.profile.quote.text}"`;
-    $("#quote-author").textContent = DATA.profile.quote.author;
-    $("#status-text").textContent = DATA.profile.statusText;
-    $("#status-copy-btn").textContent = DATA.profile.statusCopyLabel;
-    $("#footer-note").textContent = DATA.profile.footerNote;
-
-    if (DATA.gutterNotes?.work) $("#gutter-work").textContent = DATA.gutterNotes.work;
-    if (DATA.gutterNotes?.creative) $("#gutter-creative").textContent = DATA.gutterNotes.creative;
+    const quoteText = $("#quote-text");
+    if (quoteText) quoteText.textContent = `"${DATA.profile.quote.text}"`;
+    const footerNote = $("#footer-note");
+    if (footerNote) footerNote.textContent = DATA.profile.footerNote;
 
     updateIstClock();
     setInterval(updateIstClock, 30000);
   }
 
   function initScrollReveals() {
-    const targets = $$(".section:not(.hero-section), .site-footer");
+    const targets = $$(".section:not(.hero-section), .feed-section");
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     if (reduced || !("IntersectionObserver" in window)) {
       return;
@@ -129,9 +117,7 @@
           <div class="year-group" data-open="${isOpen}">
             <button class="year-toggle" type="button" aria-expanded="${isOpen}">
               <span class="year-label-wrap">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--accent)">
-                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                </svg>
+                <img class="year-folder-icon" src="assets/figma/imgIcon8.svg" alt="" width="15" height="15" aria-hidden="true" />
                 <span class="year-label">${escapeHtml(group.year)}</span>
                 <span class="year-count">${group.items.length}</span>
               </span>
@@ -169,7 +155,7 @@
   // -------------------------------------------------------------------------
   const FOLDER_INITIAL_LIMIT = 12;
   const expandedFolders = new Set();
-  let activeFinderFolder = 0; // First folder open by default; click to switch or collapse
+  let activeFinderFolder = 2; // Western folder open by default matching Figma design
   let activeLbFolder = 0;
   let activeLbIndex = 0;
 
@@ -532,11 +518,15 @@
     const container = $("#socials-container");
     container.innerHTML = DATA.socials
       .map((s) => {
+        const iconHtml = s.iconSrc
+          ? `<img class="social-icon-img" src="${escapeHtml(s.iconSrc)}" alt="" width="15" height="15" aria-hidden="true" />`
+          : getSocialSvg(s.icon);
+
         if (s.copyValue) {
           return `
             <button class="social-cell" type="button" data-copy="${escapeHtml(s.copyValue)}" data-label="${escapeHtml(s.name)}">
               <span class="social-left">
-                <span class="social-icon">${getSocialSvg(s.icon)}</span>
+                <span class="social-icon">${iconHtml}</span>
                 <span>
                   <div class="social-name">${escapeHtml(s.name)}</div>
                   <div class="social-handle">${escapeHtml(s.handle)}</div>
@@ -551,7 +541,7 @@
         return `
           <a class="social-cell" href="${escapeHtml(s.url)}" ${target}>
             <span class="social-left">
-              <span class="social-icon">${getSocialSvg(s.icon)}</span>
+              <span class="social-icon">${iconHtml}</span>
               <span>
                 <div class="social-name">${escapeHtml(s.name)}</div>
                 <div class="social-handle">${escapeHtml(s.handle)}</div>
@@ -588,141 +578,124 @@
       .join("");
   }
 
-  function renderGreetingAndStyle() {
-    const hour = new Date().getHours();
-    let greeting = "Good evening !";
-    if (hour >= 5 && hour < 12) greeting = "Good morning !";
-    else if (hour >= 12 && hour < 17) greeting = "Good afternoon !";
-    $("#greeting-title").textContent = greeting;
-
-    $("#working-style-container").innerHTML = DATA.workingStyle
-      .map((line) => `<li>${escapeHtml(line)}</li>`)
-      .join("");
-  }
-
   // -------------------------------------------------------------------------
-  // 6. 2D PIXEL-ART CANVASES (Monogram, Top Banner + Footer Fallback)
+  // 6. INTERACTIVE "FEED HIM !" PLAYGROUND (Disney Arcs + Squash & Stretch)
   // -------------------------------------------------------------------------
-  function drawMonogram() {
-    const canvas = $("#monogram-canvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const isDark = document.documentElement.classList.contains("dark");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function initFeedHim() {
+    const stage = $("#feed-stage");
+    const pet = $("#feed-pet");
+    const counterWrap = $("#feed-counter");
+    const counterVal = $("#feed-count");
+    if (!stage || !pet) return;
 
-    const grid = [
-      [0, 1, 1, 1, 1],
-      [1, 1, 0, 0, 0],
-      [1, 1, 0, 0, 0],
-      [0, 1, 1, 1, 0],
-      [0, 0, 0, 1, 1],
-      [0, 0, 0, 1, 1],
-      [1, 1, 1, 1, 0]
-    ];
-    const px = 2;
-    const ox = Math.floor((canvas.width - 5 * px) / 2);
-    const oy = Math.floor((canvas.height - 7 * px) / 2);
-    ctx.fillStyle = isDark ? "#f5f5f7" : "#1d1d1f";
-    grid.forEach((row, y) => {
-      row.forEach((cell, x) => {
-        if (cell) ctx.fillRect(ox + x * px, oy + y * px, px, px);
+    let fedCount = 0;
+
+    function feedPet(foodEl, foodName) {
+      if (foodEl.classList.contains("is-eating")) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      const petRect = pet.getBoundingClientRect();
+      const foodRect = foodEl.getBoundingClientRect();
+
+      const dx = petRect.left + petRect.width / 2 - (foodRect.left + foodRect.width / 2);
+      const dy = petRect.top + petRect.height / 2 - (foodRect.top + foodRect.height / 2);
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+      foodEl.classList.add("is-eating");
+
+      // Disney Anticipation: pet dips briefly before catching snack
+      pet.classList.remove("is-happy", "is-anticipation");
+      void pet.offsetWidth;
+      pet.classList.add("is-anticipation");
+
+      const finishBite = () => {
+        fedCount += 1;
+        if (counterWrap && counterVal) {
+          counterVal.textContent = String(fedCount);
+          counterWrap.hidden = false;
+        }
+
+        pet.classList.remove("is-anticipation", "is-happy");
+        void pet.offsetWidth;
+        pet.classList.add("is-happy");
+
+        const yum = document.createElement("span");
+        yum.className = "feed-yum mono";
+        yum.textContent = `+1 ${foodName}!`;
+        yum.style.left = `${Math.round(petRect.left - stageRect.left + petRect.width / 2)}px`;
+        yum.style.top = `${Math.round(petRect.top - stageRect.top - 6)}px`;
+        stage.appendChild(yum);
+        setTimeout(() => yum.remove(), 950);
+      };
+
+      if (reduced) {
+        finishBite();
+        setTimeout(() => foodEl.classList.remove("is-eating"), 250);
+        return;
+      }
+
+      // Parabolic Bezier Arc (Disney Arcs + Slow-In impact)
+      const peakLift = Math.max(54, Math.abs(dx) * 0.24);
+      const ctrlX = dx * 0.45;
+      const ctrlY = Math.min(0, dy) - peakLift;
+      const dur = 380;
+      const start = performance.now();
+      const spinDir = dx >= 0 ? 1 : -1;
+
+      function arcStep(now) {
+        const raw = Math.min(1, (now - start) / dur);
+        // Slow-in curve into the bite
+        const t = raw * raw * (1.6 - 0.6 * raw);
+        const omt = 1 - t;
+        const x = 2 * omt * t * ctrlX + t * t * dx;
+        const y = 2 * omt * t * ctrlY + t * t * dy;
+        const sc = 1 - 0.82 * Math.pow(t, 1.4);
+        const rot = spinDir * t * 24;
+        const op = raw > 0.78 ? Math.max(0, 1 - (raw - 0.78) / 0.22) : 1;
+
+        foodEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+        foodEl.style.opacity = op.toFixed(2);
+
+        if (raw < 1) {
+          requestAnimationFrame(arcStep);
+        } else {
+          finishBite();
+          setTimeout(() => {
+            foodEl.style.transform = "";
+            foodEl.style.opacity = "";
+            foodEl.classList.remove("is-eating");
+          }, 520);
+        }
+      }
+
+      requestAnimationFrame(arcStep);
+    }
+
+    $$(".food-item", stage).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        feedPet(btn, btn.dataset.food || "snack");
       });
     });
-  }
 
-  let bannerPhase = 0;
-  function drawBanner(phase = bannerPhase) {
-    const canvas = $("#banner-canvas");
-    if (!canvas) return;
-    const rect = canvas.parentElement.getBoundingClientRect();
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = Math.max(80, Math.floor(rect.height));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    const ctx = canvas.getContext("2d");
-    const isDark = document.documentElement.classList.contains("dark");
+    pet.addEventListener("click", () => {
+      pet.classList.remove("is-happy");
+      void pet.offsetWidth;
+      pet.classList.add("is-happy");
+    });
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const step = 6;
-    const cols = Math.ceil(canvas.width / step);
-    const rows = Math.ceil(canvas.height / step);
-
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const nx = x / cols;
-        const ny = y / rows;
-        const wave =
-          Math.sin(nx * 9.0 + 0.6 + phase) * Math.cos(ny * 5.0 + phase * 0.4) +
-          Math.sin(nx * 19.0 - ny * 7.0 - phase * 0.7) * 0.45;
-        if (wave > 0.25) {
-          const isWarm = wave > 0.85;
-          ctx.fillStyle = isWarm
-            ? isDark
-              ? "rgba(249, 115, 22, 0.40)"
-              : "rgba(0, 102, 204, 0.30)"
-            : isDark
-            ? "rgba(59, 130, 246, 0.30)"
-            : "rgba(17, 17, 19, 0.16)";
-          ctx.fillRect(x * step, y * step, 2, 2);
-        }
-      }
+    // Hero pixel laptop mascot hop interaction
+    const heroMascot = $("#hero-mascot");
+    if (heroMascot) {
+      heroMascot.addEventListener("click", () => {
+        heroMascot.classList.remove("is-hopping");
+        void heroMascot.offsetWidth;
+        heroMascot.classList.add("is-hopping");
+      });
     }
   }
-
-  function startBannerLoop() {
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    drawBanner(0);
-    if (reduced) return;
-
-    let last = 0;
-    function tick(ts) {
-      requestAnimationFrame(tick);
-      if (window.scrollY > 180) return; // Pause offscreen banner draw during scroll
-      if (ts - last < 90) return;
-      last = ts;
-      bannerPhase += 0.032;
-      drawBanner(bannerPhase);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function drawFooterHorizonFallback() {
-    const canvas = $("#footer-canvas");
-    const rect = canvas.parentElement.getBoundingClientRect();
-    canvas.width = Math.max(320, Math.floor(rect.width));
-    canvas.height = Math.max(80, Math.floor(rect.height));
-    const ctx = canvas.getContext("2d");
-    const isDark = document.documentElement.classList.contains("dark");
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const cx = canvas.width / 2;
-    const r = canvas.width * 0.72;
-    const cy = canvas.height + r - 66;
-    const step = 5;
-
-    for (let y = 0; y < canvas.height; y += step) {
-      for (let x = 0; x < canvas.width; x += step) {
-        const dx = x - cx;
-        const dy = y - cy;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist <= r && dist >= r - 64) {
-          const rim = 1 - (r - dist) / 64;
-          if (((x / step + y / step) % 2 === 0) || rim > 0.55) {
-            ctx.fillStyle = isDark
-              ? `rgba(59, 130, 246, ${(0.18 + rim * 0.55).toFixed(2)})`
-              : `rgba(0, 113, 227, ${(0.14 + rim * 0.42).toFixed(2)})`;
-            ctx.fillRect(x, y, 2, 2);
-          }
-        }
-      }
-    }
-  }
-  window.__drawFooterHorizonFallback = drawFooterHorizonFallback;
 
   // -------------------------------------------------------------------------
-  // 7. PULLABLE 3D CHARACTER THEME TOGGLE
+  // 7. THEME TOGGLE (Triggered by 3D Denji Transformation)
   // -------------------------------------------------------------------------
   function applyTheme(next) {
     const root = document.documentElement;
@@ -733,9 +706,8 @@
     try {
       localStorage.setItem("portfolio-theme", next);
     } catch (e) {}
-    drawMonogram();
-    drawBanner();
-    updateCharacterAria();
+    const handle = $("#denji-handle");
+    if (handle) handle.setAttribute("aria-pressed", String(next === "dark"));
     window.dispatchEvent(new CustomEvent("portfolio:themechange", { detail: { theme: next } }));
   }
 
@@ -744,223 +716,28 @@
     applyTheme(isDark ? "light" : "dark");
   }
 
-  function updateCharacterAria() {
-    const isDark = document.documentElement.classList.contains("dark");
-    const handle = $("#character-handle");
-    if (!handle) return;
-    handle.setAttribute("aria-pressed", String(isDark));
-  }
-
-  function initCharacterToggle() {
-    const rig = $("#character-rig");
-    const handle = $("#character-handle");
-    const animCanvas = $("#character-anim-canvas");
-    if (!rig || !handle || !animCanvas) return;
-
-    const animCtx = animCanvas.getContext("2d");
-    const SHEET_COLS = 10;
-    const CELL_W = 240;
-    const CELL_H = 248;
-    const TOTAL_FRAMES = 89;
-    const FPS = 25;
-    const TRANSFORM_FRAME = 36; // Chainsaw bursts out here -> toggle theme!
-
-    const sheetImg = new Image();
-    let sheetReady = false;
-
-    const idlePoster = new Image();
-    idlePoster.onload = () => {
-      if (!sheetReady && !isPlayingAnim) {
-        animCtx.clearRect(0, 0, CELL_W, CELL_H);
-        animCtx.drawImage(idlePoster, 0, 0, CELL_W, CELL_H);
-      }
-    };
-    idlePoster.src = "assets/denji-idle.webp";
-
-    sheetImg.onload = () => {
-      sheetReady = true;
-      if (!isPlayingAnim) {
-        drawAnimFrame(isTransformed ? TOTAL_FRAMES - 1 : 0);
-      }
-    };
-    sheetImg.onerror = () => {
-      if (!idlePoster.complete) {
-        animCanvas.hidden = true;
-        const fb = $("#character-fallback-img");
-        if (fb) fb.hidden = false;
-      }
-    };
-    sheetImg.src = "assets/denji-pull-sheet.webp";
-    if (sheetImg.complete && sheetImg.naturalWidth > 0) {
-      sheetReady = true;
-      drawAnimFrame(0);
-    }
-
-    const PULL_THRESHOLD = 24;
-    const MAX_PULL = 48;
-
-    let dragging = false;
-    let startY = 0;
-    let startX = 0;
-    let currentPull = 0;
-    let moved = false;
-    let isPlayingAnim = false;
-    let isTransformed = false;
-    let animRaf = 0;
-
-    function drawAnimFrame(frameIdx) {
-      if (!sheetReady) return;
-      const col = frameIdx % SHEET_COLS;
-      const row = Math.floor(frameIdx / SHEET_COLS);
-      animCtx.clearRect(0, 0, CELL_W, CELL_H);
-      animCtx.drawImage(
-        sheetImg,
-        col * CELL_W,
-        row * CELL_H,
-        CELL_W,
-        CELL_H,
-        0,
-        0,
-        CELL_W,
-        CELL_H
-      );
-    }
-
-    function playPullTransformation() {
-      const targetTransformed = !isTransformed;
-      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-      if (!sheetReady || reduced) {
-        isTransformed = targetTransformed;
-        drawAnimFrame(isTransformed ? TOTAL_FRAMES - 1 : 0);
-        toggleTheme();
-        return;
-      }
-
-      cancelAnimationFrame(animRaf);
-      isPlayingAnim = true;
-      rig.classList.add("playing");
-
-      let toggledThisRun = false;
-      const startTime = performance.now();
-      const frameDuration = 1000 / FPS;
-
-      function step(now) {
-        const elapsed = now - startTime;
-        const offset = Math.min(TOTAL_FRAMES - 1, Math.floor(elapsed / frameDuration));
-        const frame = targetTransformed ? offset : (TOTAL_FRAMES - 1 - offset);
-        drawAnimFrame(frame);
-
-        if (!toggledThisRun && offset >= TRANSFORM_FRAME) {
-          toggledThisRun = true;
-          toggleTheme();
-        }
-
-        if (offset < TOTAL_FRAMES - 1) {
-          animRaf = requestAnimationFrame(step);
-        } else {
-          // Stay on Chainsaw Man (frame 88) or Human Denji (frame 0)
-          isTransformed = targetTransformed;
-          isPlayingAnim = false;
-          rig.classList.remove("playing");
-          drawAnimFrame(isTransformed ? TOTAL_FRAMES - 1 : 0);
-          updateCharacterAria();
-        }
-      }
-
-      animRaf = requestAnimationFrame(step);
-    }
-
-    function setPull(dy, dx = 0) {
-      const clamped = Math.max(0, Math.min(MAX_PULL, dy * 0.65));
-      currentPull = clamped;
-      const tilt = Math.max(-10, Math.min(10, dx * -0.14));
-      handle.style.transform = `translateY(${clamped}px) rotate(${tilt}deg)`;
-      window.__characterState = { pull: clamped, tilt };
-
-      const ready = clamped >= PULL_THRESHOLD;
-      rig.classList.toggle("ready", ready);
-    }
-
-    function resetCharacter() {
-      rig.classList.remove("dragging", "ready");
-      handle.style.transform = "translateY(0px) rotate(0deg)";
-      window.__characterState = { pull: 0, tilt: 0 };
-      updateCharacterAria();
-    }
-
-    function quickPullAndToggle() {
-      if (isPlayingAnim) return;
-      rig.classList.remove("dragging");
-      handle.style.transform = "translateY(14px) rotate(-2deg)";
-      setTimeout(() => {
-        resetCharacter();
-        playPullTransformation();
-      }, 110);
-    }
-
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      if (isPlayingAnim) return;
-      dragging = true;
-      moved = false;
-      startY = e.clientY;
-      startX = e.clientX;
-      rig.classList.add("dragging");
-      handle.setPointerCapture(e.pointerId);
-    });
-
-    handle.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      const dy = e.clientY - startY;
-      const dx = e.clientX - startX;
-      if (Math.abs(dy) > 5 || Math.abs(dx) > 5) moved = true;
-      setPull(dy, dx);
-    });
-
-    function endDrag(e) {
-      if (!dragging) return;
-      dragging = false;
-      try {
-        handle.releasePointerCapture(e.pointerId);
-      } catch (err) {}
-
-      if (!moved) {
-        quickPullAndToggle();
-        return;
-      }
-
-      const shouldTrigger = currentPull >= PULL_THRESHOLD;
-      resetCharacter();
-      if (shouldTrigger && !isPlayingAnim) {
-        playPullTransformation();
-      }
-    }
-
-    handle.addEventListener("pointerup", endDrag);
-    handle.addEventListener("pointercancel", endDrag);
-
-    handle.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        quickPullAndToggle();
-      }
-    });
-
-    updateCharacterAria();
-  }
+  window.__denjiThemeToggle = toggleTheme;
 
   // -------------------------------------------------------------------------
   // 8. MODALS (Project Detail + Preview, Lightbox Images/Videos, Command Palette)
   // -------------------------------------------------------------------------
   function openProjectModal(proj, year) {
     hideHoverPreview();
-    const previewWrap = $("#modal-preview-wrap");
+    const imgEl = $("#modal-preview-img");
+    const placeholderEl = $("#modal-preview-placeholder");
     if (proj.image) {
-      $("#modal-preview-img").src = proj.image;
-      $("#modal-preview-img").alt = `${proj.name} preview`;
-      previewWrap.hidden = false;
+      imgEl.src = proj.image;
+      imgEl.alt = `${proj.name} preview`;
+      imgEl.hidden = false;
+      if (placeholderEl) placeholderEl.hidden = true;
     } else {
-      previewWrap.hidden = true;
+      imgEl.hidden = true;
+      imgEl.removeAttribute("src");
+      if (placeholderEl) {
+        placeholderEl.hidden = false;
+        const lbl = $("#modal-placeholder-label");
+        if (lbl) lbl.textContent = proj.name.toUpperCase();
+      }
     }
 
     $("#modal-year").textContent = year;
@@ -968,7 +745,7 @@
     $("#modal-tagline").textContent = proj.tagline;
     $("#modal-details").textContent = proj.details || proj.tagline;
     $("#modal-tags").innerHTML = (proj.tags || [])
-      .map((t) => `<span class="stack-pill">${escapeHtml(t)}</span>`)
+      .map((t) => `<span class="split-tag-pill">${escapeHtml(t)}</span>`)
       .join("");
     $("#modal-gh-link").href = proj.githubUrl || DATA.github.url;
     $("#project-modal").hidden = false;
@@ -978,7 +755,7 @@
     $("#project-modal").hidden = true;
   }
 
-  function openLightbox(folderIdx, itemIdx) {
+  function openLightbox(folderIdx, itemIdx, dir = 0) {
     const folders = DATA.creativeFolders || [];
     const folder = folders[folderIdx];
     if (!folder || !folder.items.length) return;
@@ -989,6 +766,13 @@
 
     const img = $("#lb-img");
     const vid = $("#lb-video");
+    const mediaPane = img?.parentElement;
+
+    if (mediaPane && dir !== 0) {
+      mediaPane.classList.remove("lb-dir-next", "lb-dir-prev");
+      void mediaPane.offsetWidth;
+      mediaPane.classList.add(dir > 0 ? "lb-dir-next" : "lb-dir-prev");
+    }
 
     if (item.type === "video") {
       img.hidden = true;
@@ -1005,8 +789,17 @@
       img.alt = item.title;
     }
 
+    $("#lb-desc").textContent = `${folder.folder} — ${folder.subtitle || "Selected visual work and direction study."}`;
+    $("#lb-folder-subtitle").textContent = `${item.type === "video" ? "Video sequence" : "High-resolution still"} · ${activeLbIndex + 1} of ${folder.items.length}`;
     $("#lb-title").textContent = item.title;
-    $("#lb-cat").textContent = `${folder.folder} · ${activeLbIndex + 1} / ${folder.items.length}`;
+    $("#lb-cat").textContent = `${activeLbIndex + 1}/${folder.items.length}`;
+    $("#lb-tags").innerHTML = [item.tag, folder.shortLabel || folder.folder]
+      .filter(Boolean)
+      .map((t) => `<span class="split-tag-pill">${escapeHtml(t)}</span>`)
+      .join("");
+    const openRaw = $("#lb-open-raw");
+    if (openRaw) openRaw.href = item.src;
+
     $("#lightbox-modal").hidden = false;
   }
 
@@ -1102,26 +895,13 @@
     $("#cmd-modal").hidden = true;
   }
 
-  // Scroll Ruler
-  function initScrollRuler() {
-    const ruler = $("#scroll-ruler");
-    const count = 24;
-    ruler.innerHTML = Array.from({ length: count }, () => `<div class="ruler-tick"></div>`).join("");
-    const ticks = $$(".ruler-tick", ruler);
-
+  // Back to Top visibility
+  function initBackToTop() {
+    const btn = $("#back-to-top");
+    if (!btn) return;
     function update() {
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      const activeIdx = Math.round(ratio * (count - 1));
-
-      ticks.forEach((t, i) => {
-        t.classList.toggle("active", i === activeIdx);
-        t.classList.toggle("near", Math.abs(i - activeIdx) === 1);
-      });
-
-      $("#back-to-top").classList.toggle("visible", window.scrollY > 360);
+      btn.classList.toggle("visible", window.scrollY > 360);
     }
-
     window.addEventListener("scroll", update, { passive: true });
     update();
   }
@@ -1155,45 +935,35 @@
   renderExperience();
   renderSocials();
   renderStack();
-  renderGreetingAndStyle();
+  initFeedHim();
   initScrollReveals();
-  initScrollRuler();
-  initCharacterToggle();
-
-  drawMonogram();
-  startBannerLoop();
-
-  window.addEventListener("resize", () => drawBanner());
+  initBackToTop();
 
   $("#location-pill")?.addEventListener("click", () => {
     copyText(DATA.profile.location, `${DATA.profile.location} · ${$("#ist-clock")?.textContent || "IST"}`);
   });
 
-  $("#status-copy-btn").addEventListener("click", () => {
-    copyText(DATA.profile.statusHandle, "Email copied!");
-  });
-
-  $("#back-to-top").addEventListener("click", () => {
+  $("#back-to-top")?.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  $("#modal-close").addEventListener("click", closeProjectModal);
-  $("#project-modal").addEventListener("click", (e) => {
+  $("#modal-close")?.addEventListener("click", closeProjectModal);
+  $("#project-modal")?.addEventListener("click", (e) => {
     if (e.target.id === "project-modal") closeProjectModal();
   });
 
-  $("#lb-close").addEventListener("click", closeLightbox);
-  $("#lb-prev").addEventListener("click", () => openLightbox(activeLbFolder, activeLbIndex - 1));
-  $("#lb-next").addEventListener("click", () => openLightbox(activeLbFolder, activeLbIndex + 1));
-  $("#lightbox-modal").addEventListener("click", (e) => {
+  $("#lb-close")?.addEventListener("click", closeLightbox);
+  $("#lb-prev")?.addEventListener("click", () => openLightbox(activeLbFolder, activeLbIndex - 1, -1));
+  $("#lb-next")?.addEventListener("click", () => openLightbox(activeLbFolder, activeLbIndex + 1, 1));
+  $("#lightbox-modal")?.addEventListener("click", (e) => {
     if (e.target.id === "lightbox-modal") closeLightbox();
   });
 
-  $("#cmd-trigger").addEventListener("click", openCmdPalette);
-  $("#cmd-modal").addEventListener("click", (e) => {
+  $("#cmd-trigger")?.addEventListener("click", openCmdPalette);
+  $("#cmd-modal")?.addEventListener("click", (e) => {
     if (e.target.id === "cmd-modal") closeCmdPalette();
   });
-  $("#cmd-input").addEventListener("input", (e) => buildCommandItems(e.target.value));
+  $("#cmd-input")?.addEventListener("input", (e) => buildCommandItems(e.target.value));
 
   document.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -1211,8 +981,8 @@
     }
 
     if (!$("#lightbox-modal").hidden) {
-      if (e.key === "ArrowLeft") openLightbox(activeLbFolder, activeLbIndex - 1);
-      else if (e.key === "ArrowRight") openLightbox(activeLbFolder, activeLbIndex + 1);
+      if (e.key === "ArrowLeft") openLightbox(activeLbFolder, activeLbIndex - 1, -1);
+      else if (e.key === "ArrowRight") openLightbox(activeLbFolder, activeLbIndex + 1, 1);
       return;
     }
 

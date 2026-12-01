@@ -14,12 +14,12 @@ window.PORTFOLIO_DATA = {
     bio: "Creative Builder with 3+ years of hands-on experience across AI workflows, Rust desktop software, WebGL2 graphics, and generative visual direction.",
     githubUsername: "sohmkaviskar",
     githubUrl: "https://github.com/sohmkaviskar",
-    avatarUrl: "https://avatars.githubusercontent.com/u/217000251?v=4",
+    avatarUrl: "assets/figma/imgImageSohamKaviskar.png",
     statusText: "Open to interesting AI & creative software builds.",
     statusHandle: "soham@example.com", // TODO: Replace with your email
     statusCopyLabel: "Copy email",
     quote: {
-      text: "The soul becomes dyed with the color of its thoughts.",
+      text: "Question everything. Imagine beyond reality. Create what doesn't exist.",
       author: "Marcus Aurelius"
     },
     footerNote: "Made with curiosity."
@@ -326,7 +326,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       role: "Bachelor of Business Administration (BBA)",
-      org: "Amity University, Mumbai",
+      org: "Amity University Online, Mumbai",
       period: "2025 – 2028",
       summary: "Currently in second year, focusing on the intersection of technology, product development, and entrepreneurship."
     }
@@ -337,37 +337,43 @@ window.PORTFOLIO_DATA = {
       name: "GitHub",
       handle: "@sohmkaviskar",
       url: "https://github.com/sohmkaviskar",
-      icon: "github"
+      icon: "github",
+      iconSrc: "assets/figma/imgIcon2.svg"
     },
     {
       name: "X (Twitter)",
       handle: "@yourhandle",
       url: "https://x.com/yourhandle",
-      icon: "x"
+      icon: "x",
+      iconSrc: "assets/figma/imgIcon3.svg"
     },
     {
       name: "LinkedIn",
       handle: "Soham Kaviskar",
       url: "https://linkedin.com/in/yourprofile",
-      icon: "linkedin"
+      icon: "linkedin",
+      iconSrc: "assets/figma/imgIcon4.svg"
     },
     {
       name: "Discord",
       handle: "@yourdiscord",
       copyValue: "yourdiscord",
-      icon: "discord"
+      icon: "discord",
+      iconSrc: "assets/figma/imgIcon5.svg"
     },
     {
       name: "Email",
       handle: "soham@example.com",
       url: "mailto:soham@example.com",
-      icon: "mail"
+      icon: "mail",
+      iconSrc: "assets/figma/imgIcon6.svg"
     },
     {
       name: "ComfyUI / AI",
       handle: "50+ Workflows",
       url: "#work",
-      icon: "sparkles"
+      icon: "sparkles",
+      iconSrc: "assets/figma/imgIcon7.svg"
     }
   ],
 
