@@ -16,7 +16,7 @@ window.PORTFOLIO_DATA = {
     githubUrl: "https://github.com/sohmkaviskar",
     avatarUrl: "assets/figma/imgImageSohamKaviskar.png",
     statusText: "Open to interesting AI & creative software builds.",
-    statusHandle: "soham@example.com", // TODO: Replace with your email
+    statusHandle: "kaviskarsoham582@gmail.com",
     statusCopyLabel: "Copy email",
     quote: {
       text: "Question everything. Imagine beyond reality. Create what doesn't exist.",
@@ -342,29 +342,29 @@ window.PORTFOLIO_DATA = {
     },
     {
       name: "X (Twitter)",
-      handle: "@yourhandle",
-      url: "https://x.com/yourhandle",
+      handle: "@sohmkaviskar",
+      url: "https://x.com/sohmkaviskar",
       icon: "x",
       iconSrc: "assets/figma/imgIcon3.svg"
     },
     {
       name: "LinkedIn",
       handle: "Soham Kaviskar",
-      url: "https://linkedin.com/in/yourprofile",
+      url: "https://www.linkedin.com/in/sohamkaviskar",
       icon: "linkedin",
       iconSrc: "assets/figma/imgIcon4.svg"
     },
     {
-      name: "Discord",
-      handle: "@yourdiscord",
-      copyValue: "yourdiscord",
-      icon: "discord",
-      iconSrc: "assets/figma/imgIcon5.svg"
+      name: "Instagram",
+      handle: "@kaviskarsoham6",
+      url: "https://www.instagram.com/kaviskarsoham6",
+      icon: "instagram",
+      iconSrc: "assets/figma/imgIconInstagram.svg"
     },
     {
       name: "Email",
-      handle: "soham@example.com",
-      url: "mailto:soham@example.com",
+      handle: "kaviskarsoham582@gmail.com",
+      url: "mailto:kaviskarsoham582@gmail.com",
       icon: "mail",
       iconSrc: "assets/figma/imgIcon6.svg"
     },
