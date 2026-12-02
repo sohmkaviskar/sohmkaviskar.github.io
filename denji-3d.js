@@ -6,7 +6,7 @@
  * (Ripcord Grab -> Yank & Sprout -> Devil Burst -> Chainsaw Man Idle).
  */
 
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import * as THREE from "./assets/vendor/three.module.min.js";
 
 const DURATION = 3.56;
 const P = 0.0625;
@@ -124,13 +124,19 @@ function initDenji3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = false;
     renderer.domElement.className = "denji-webgl-canvas";
     stage.appendChild(renderer.domElement);
 
     const fb = document.getElementById("character-fallback-img");
     if (fb) fb.hidden = true;
+    let skinLoaded = false;
+    let canvasShown = false;
+    function showCanvasReady() {
+      if (canvasShown) return;
+      canvasShown = true;
+      renderer.domElement.classList.add("is-ready");
+    }
 
     // Vibrant Studio Lighting calibrated for Three.js r170 physical light units
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0xf1f5f9, 2.35);
@@ -139,7 +145,7 @@ function initDenji3D() {
 
     const dirLight = new THREE.DirectionalLight(0xffffff, 2.15);
     dirLight.position.set(4.5, 8.5, 6.0);
-    dirLight.castShadow = true;
+    dirLight.castShadow = false;
     scene.add(dirLight);
 
     const fillLight = new THREE.DirectionalLight(0xfff1e6, 0.9);
@@ -305,7 +311,8 @@ function initDenji3D() {
     // Build textures
     sliceSkinToTextures(buildFallbackSkinSheet());
     const embeddedImg = new Image();
-    embeddedImg.onload = () => {
+    embeddedImg.decoding = "sync";
+    const applyRealSkin = () => {
       const ec = document.createElement("canvas");
       ec.width = 64;
       ec.height = 64;
@@ -313,8 +320,13 @@ function initDenji3D() {
       ectx.imageSmoothingEnabled = false;
       ectx.drawImage(embeddedImg, 0, 0, 64, 64);
       sliceSkinToTextures(ec);
+      skinLoaded = true;
     };
+    embeddedImg.onload = applyRealSkin;
     embeddedImg.src = EMBEDDED_DENJI_SKIN;
+    if (embeddedImg.complete && embeddedImg.naturalWidth > 0) {
+      applyRealSkin();
+    }
 
     const drawDevilSide = (flip) =>
       createPixelTexture(32, 32, (ctx) => {
@@ -1078,6 +1090,9 @@ function initDenji3D() {
       camera.position.set(cx, cy, cz);
       camera.lookAt(camTarget);
       renderer.render(scene, camera);
+      if (skinLoaded && !canvasShown) {
+        showCanvasReady();
+      }
     }
 
     window.addEventListener("resize", () => {

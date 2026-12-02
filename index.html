@@ -10,6 +10,8 @@
   <!-- Fonts: Instrument Serif (Editorial Display), Inter / System (Body), JetBrains Mono (Meta) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="modulepreload" href="denji-3d.js?v=20261202" />
+  <link rel="modulepreload" href="assets/vendor/three.module.min.js" />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
   <script>
@@ -28,7 +30,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261202" />
 </head>
 <body>
   <main class="page-frame">
@@ -348,6 +350,43 @@
     </div>
   </div>
 
+  <!-- Interactive Resume Viewer Modal -->
+  <div class="modal-backdrop" id="resume-modal" hidden>
+    <div class="resume-modal-card" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
+      <div class="resume-toolbar">
+        <div class="resume-toolbar-left">
+          <span class="resume-modal-badge mono" id="resume-modal-title">Resume</span>
+          <div class="resume-mode-tabs" role="tablist" aria-label="Resume view mode">
+            <button class="resume-mode-btn active" type="button" role="tab" aria-selected="true" data-resume-tab="interactive">Interactive</button>
+            <button class="resume-mode-btn" type="button" role="tab" aria-selected="false" data-resume-tab="pdf">PDF Preview</button>
+          </div>
+        </div>
+
+        <div class="resume-filter-chips" id="resume-filters" aria-label="Filter resume sections">
+          <button class="resume-filter-chip active" type="button" data-resume-section="all">All</button>
+          <button class="resume-filter-chip" type="button" data-resume-section="experience">Experience</button>
+          <button class="resume-filter-chip" type="button" data-resume-section="projects">Projects</button>
+          <button class="resume-filter-chip" type="button" data-resume-section="stack">Stack</button>
+          <button class="resume-filter-chip" type="button" data-resume-section="education">Education</button>
+        </div>
+
+        <div class="resume-toolbar-actions">
+          <button class="resume-action-btn" id="resume-print" type="button" title="Print or save as PDF">Print</button>
+          <a class="resume-action-btn" href="Resume.pdf" download="Soham-Kaviskar-Resume.pdf">Download ↓</a>
+          <a class="resume-action-btn resume-action-primary" href="Resume.pdf" target="_blank" rel="noopener noreferrer">Open PDF ↗</a>
+          <button class="split-modal-close" id="resume-close" type="button" aria-label="Close resume viewer">✕</button>
+        </div>
+      </div>
+
+      <div class="resume-modal-body">
+        <div class="resume-interactive-body" id="resume-interactive-body"></div>
+        <div class="resume-pdf-wrap" id="resume-pdf-wrap" hidden>
+          <iframe class="resume-pdf-frame" id="resume-pdf-frame" title="Soham Kaviskar Resume PDF" data-src="Resume.pdf#view=FitH"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Command Palette Modal (Ctrl+K / Cmd+K) -->
   <div class="modal-backdrop" id="cmd-modal" hidden>
     <div class="cmd-card" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -371,8 +410,8 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data.js"></script>
-  <script src="app.js"></script>
-  <script type="module" src="denji-3d.js"></script>
+  <script src="data.js?v=20261202"></script>
+  <script src="app.js?v=20261202"></script>
+  <script type="module" src="denji-3d.js?v=20261202"></script>
 </body>
 </html>

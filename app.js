@@ -505,11 +505,12 @@
         <div class="exp-resume-bar">
           <span class="exp-resume-label mono">Resume.pdf · 1 page</span>
           <div class="exp-resume-actions">
-            <a class="exp-resume-btn" href="Resume.pdf" target="_blank" rel="noopener noreferrer">View PDF ↗</a>
+            <button class="exp-resume-btn" id="exp-resume-view" type="button">Interactive Viewer ↗</button>
             <a class="exp-resume-btn" href="Resume.pdf" download="Soham-Kaviskar-Resume.pdf">Download ↓</a>
           </div>
         </div>
       `;
+    $("#exp-resume-view")?.addEventListener("click", () => openResumeModal("interactive"));
   }
 
   function getSocialSvg(icon) {
@@ -868,11 +869,51 @@
       .join("");
     $("#modal-gh-link").href = proj.githubUrl || DATA.github.url;
     $("#project-modal").hidden = false;
+    syncModalScrollLock();
   }
 
   function closeProjectModal() {
-    $("#project-modal").hidden = true;
+    const modal = $("#project-modal");
+    if (modal && document.activeElement && modal.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    if (modal) modal.hidden = true;
+    syncModalScrollLock();
   }
+
+  let lastLbMediaDims = null;
+
+  function fitLightboxToMedia(natW, natH, isVideo) {
+    const card = $("#lightbox-modal .split-modal-card");
+    if (!card || !natW || !natH) return;
+    lastLbMediaDims = { w: natW, h: natH, isVideo: Boolean(isVideo) };
+    card.style.setProperty("--lb-aspect", `${natW} / ${natH}`);
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (vw <= 780) {
+      card.style.removeProperty("--lb-media-w");
+      card.style.removeProperty("--lb-media-h");
+      return;
+    }
+
+    const sidebarW = 272;
+    const maxMediaW = Math.max(320, Math.min(820, vw - 32 - sidebarW));
+    const maxMediaH = Math.max(320, Math.min(720, Math.round(vh * 0.86)));
+    const scale = Math.min(maxMediaW / natW, maxMediaH / natH);
+    const minStageW = isVideo ? 320 : 260;
+    const targetW = Math.min(maxMediaW, Math.max(minStageW, Math.round(natW * scale)));
+    const targetH = Math.min(maxMediaH, Math.max(340, Math.round(natH * scale)));
+
+    card.style.setProperty("--lb-media-w", `${targetW}px`);
+    card.style.setProperty("--lb-media-h", `${targetH}px`);
+  }
+
+  window.addEventListener("resize", () => {
+    if (!$("#lightbox-modal")?.hidden && lastLbMediaDims) {
+      fitLightboxToMedia(lastLbMediaDims.w, lastLbMediaDims.h, lastLbMediaDims.isVideo);
+    }
+  });
 
   function openLightbox(folderIdx, itemIdx, dir = 0) {
     const folders = DATA.creativeFolders || [];
@@ -897,23 +938,41 @@
 
     if (item.type === "video") {
       img.hidden = true;
+      img.onload = null;
       img.removeAttribute("src");
       vid.hidden = false;
       if (vpControls) vpControls.hidden = false;
       if (vpStatus) vpStatus.hidden = true;
       vid.playbackRate = window.__vpSpeed || 1;
+      vid.onloadedmetadata = () => {
+        if (vid.videoWidth && vid.videoHeight) {
+          fitLightboxToMedia(vid.videoWidth, vid.videoHeight, true);
+        }
+      };
       vid.src = item.src;
+      if (vid.readyState >= 1 && vid.videoWidth && vid.videoHeight) {
+        fitLightboxToMedia(vid.videoWidth, vid.videoHeight, true);
+      }
       vid.play().catch(() => {});
       window.__syncVideoUI?.();
     } else {
       vid.pause();
+      vid.onloadedmetadata = null;
       vid.hidden = true;
       vid.removeAttribute("src");
       if (vpControls) vpControls.hidden = true;
       if (vpStatus) vpStatus.hidden = true;
       img.hidden = false;
+      img.onload = () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          fitLightboxToMedia(img.naturalWidth, img.naturalHeight, false);
+        }
+      };
       img.src = item.src;
       img.alt = item.title;
+      if (img.complete && img.naturalWidth && img.naturalHeight) {
+        fitLightboxToMedia(img.naturalWidth, img.naturalHeight, false);
+      }
     }
 
     $("#lb-desc").textContent = `${folder.folder} — ${folder.subtitle || "Selected visual work and direction study."}`;
@@ -928,12 +987,15 @@
     if (openRaw) openRaw.href = item.src;
 
     $("#lightbox-modal").hidden = false;
+    syncModalScrollLock();
   }
 
   function closeLightbox() {
+    const modal = $("#lightbox-modal");
     const vid = $("#lb-video");
     vid.pause();
     vid.removeAttribute("src");
+    vid.load();
     const vpControls = $("#vp-controls");
     const vpStatus = $("#vp-status");
     if (vpControls) vpControls.hidden = true;
@@ -941,7 +1003,11 @@
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     }
-    $("#lightbox-modal").hidden = true;
+    if (modal && document.activeElement && modal.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    if (modal) modal.hidden = true;
+    syncModalScrollLock();
   }
 
   // Custom Cinematic Video Player Controller
@@ -1015,14 +1081,23 @@
     }
     window.__toggleLightboxVideoMute = toggleMute;
 
+    let savedScrollBeforeFs = null;
     function toggleFullscreen() {
       if (!stage || vid.hidden) return;
       if (document.fullscreenElement) {
         document.exitFullscreen?.().catch(() => {});
       } else {
+        savedScrollBeforeFs = window.scrollY;
         stage.requestFullscreen?.().catch(() => {});
       }
     }
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement && savedScrollBeforeFs !== null) {
+        const y = savedScrollBeforeFs;
+        savedScrollBeforeFs = null;
+        requestAnimationFrame(() => window.scrollTo(0, y));
+      }
+    });
     window.__toggleLightboxVideoFs = toggleFullscreen;
 
     playBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
@@ -1061,6 +1136,299 @@
     });
   }
 
+  // Interactive Resume Viewer Modal
+  let activeResumeTab = "interactive";
+  let activeResumeSection = "all";
+  let activeResumeSkill = "";
+
+  function syncModalScrollLock() {
+    const anyOpen =
+      !$("#resume-modal")?.hidden ||
+      !$("#project-modal")?.hidden ||
+      !$("#lightbox-modal")?.hidden ||
+      !$("#cmd-modal")?.hidden;
+    document.documentElement.classList.toggle("is-modal-open", anyOpen);
+  }
+
+  function renderInteractiveResume() {
+    const body = $("#resume-interactive-body");
+    if (!body) return;
+
+    const showExp = activeResumeSection === "all" || activeResumeSection === "experience";
+    const showProj = activeResumeSection === "all" || activeResumeSection === "projects";
+    const showStack = activeResumeSection === "all" || activeResumeSection === "stack";
+    const showEdu = activeResumeSection === "all" || activeResumeSection === "education";
+
+    const workExperiences = DATA.experience.filter((e) => !/bachelor|bba|university/i.test(e.role + " " + e.org));
+    const educationItems = DATA.experience.filter((e) => /bachelor|bba|university/i.test(e.role + " " + e.org));
+    const allProjects = DATA.work.flatMap((group) =>
+      group.items.map((item, idx) => ({ item, year: group.year, idx }))
+    );
+    const skillLower = activeResumeSkill.toLowerCase();
+
+    const filteredProjects = skillLower
+      ? allProjects.filter(({ item }) => {
+          const hay = `${item.name} ${item.tagline} ${item.details || ""} ${(item.tags || []).join(" ")}`.toLowerCase();
+          return hay.includes(skillLower);
+        })
+      : allProjects;
+
+    const linkedinSocial = DATA.socials.find((s) => s.icon === "linkedin");
+    const xSocial = DATA.socials.find((s) => s.icon === "x");
+    const instagramSocial = DATA.socials.find((s) => s.icon === "instagram");
+    const emailValue = DATA.profile.statusHandle || "kaviskarsoham582@gmail.com";
+
+    body.innerHTML = `
+      <article class="resume-sheet">
+        <header class="resume-sheet-header">
+          <div class="resume-sheet-identity">
+            <h2 class="resume-sheet-name">${escapeHtml(DATA.profile.name)}</h2>
+            <p class="resume-sheet-role">${escapeHtml(DATA.profile.headline)}</p>
+          </div>
+          <div class="resume-contact-row">
+            <span class="resume-contact-chip mono">${escapeHtml(DATA.profile.location)}</span>
+            <button class="resume-contact-chip resume-contact-btn mono" type="button" id="resume-copy-email" title="Copy email address">${escapeHtml(emailValue)} ⧉</button>
+            <a class="resume-contact-chip resume-contact-btn mono" href="${escapeHtml(DATA.github.url)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            ${linkedinSocial ? `<a class="resume-contact-chip resume-contact-btn mono" href="${escapeHtml(linkedinSocial.url)}" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>` : ""}
+            ${xSocial ? `<a class="resume-contact-chip resume-contact-btn mono" href="${escapeHtml(xSocial.url)}" target="_blank" rel="noopener noreferrer">X ↗</a>` : ""}
+            ${instagramSocial ? `<a class="resume-contact-chip resume-contact-btn mono" href="${escapeHtml(instagramSocial.url)}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>` : ""}
+          </div>
+          <p class="resume-sheet-summary">${escapeHtml(DATA.profile.bio)}</p>
+        </header>
+
+        ${
+          activeResumeSkill
+            ? `
+          <div class="resume-skill-banner">
+            <span class="mono">Filtering by skill: <strong>${escapeHtml(activeResumeSkill)}</strong> (${filteredProjects.length} matching projects)</span>
+            <button class="resume-clear-skill mono" type="button" id="resume-clear-skill">Clear filter ✕</button>
+          </div>
+        `
+            : ""
+        }
+
+        ${
+          showExp
+            ? `
+          <section class="resume-section">
+            <h3 class="resume-section-heading mono">EXPERIENCE</h3>
+            <div class="resume-entries">
+              ${workExperiences
+                .map(
+                  (exp) => `
+                <div class="resume-entry">
+                  <div class="resume-entry-top">
+                    <div>
+                      <div class="resume-entry-title">${escapeHtml(exp.role)}</div>
+                      <div class="resume-entry-org">${escapeHtml(exp.org)}</div>
+                    </div>
+                    <span class="resume-entry-period mono">${escapeHtml(exp.period)}</span>
+                  </div>
+                  <p class="resume-entry-desc">${escapeHtml(exp.summary)}</p>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </section>
+        `
+            : ""
+        }
+
+        ${
+          showProj
+            ? `
+          <section class="resume-section">
+            <div class="resume-section-top">
+              <h3 class="resume-section-heading mono">SELECTED TECHNICAL PROJECTS</h3>
+              <span class="resume-section-hint mono">Click any project to inspect preview ↗</span>
+            </div>
+            <div class="resume-project-list">
+              ${
+                filteredProjects.length
+                  ? filteredProjects
+                      .map(
+                        ({ item, year }) => `
+                    <div class="resume-project-card" data-resume-project="${escapeHtml(item.name)}" data-resume-year="${escapeHtml(year)}">
+                      <div class="resume-entry-top">
+                        <button class="resume-project-open" type="button" data-open-proj="${escapeHtml(item.name)}" data-open-year="${escapeHtml(year)}">
+                          <span class="resume-entry-title">${escapeHtml(item.name)}</span>
+                          <span class="resume-project-open-arrow mono">Preview ↗</span>
+                        </button>
+                        <span class="resume-entry-period mono">${escapeHtml(year)}</span>
+                      </div>
+                      <p class="resume-entry-desc">${escapeHtml(item.details || item.tagline)}</p>
+                      <div class="resume-tag-row">
+                        ${(item.tags || [])
+                          .map((tag) => {
+                            const active = skillLower && tag.toLowerCase().includes(skillLower);
+                            return `<button class="resume-tag-chip ${active ? "is-active" : ""}" type="button" data-skill-filter="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`;
+                          })
+                          .join("")}
+                      </div>
+                    </div>
+                  `
+                      )
+                      .join("")
+                  : `<p class="resume-empty mono">No listed projects match “${escapeHtml(activeResumeSkill)}”.</p>`
+              }
+            </div>
+          </section>
+        `
+            : ""
+        }
+
+        ${
+          showStack
+            ? `
+          <section class="resume-section">
+            <div class="resume-section-top">
+              <h3 class="resume-section-heading mono">TECHNICAL STACK</h3>
+              <span class="resume-section-hint mono">Click any skill to highlight matching work</span>
+            </div>
+            <div class="resume-stack-grid">
+              ${DATA.stack
+                .map(
+                  (grp) => `
+                <div class="resume-stack-row">
+                  <span class="resume-stack-cat mono">${escapeHtml(grp.category)}</span>
+                  <div class="resume-tag-row">
+                    ${grp.items
+                      .map((skill) => {
+                        const active = skillLower === skill.toLowerCase();
+                        return `<button class="resume-tag-chip ${active ? "is-active" : ""}" type="button" data-skill-filter="${escapeHtml(skill)}">${escapeHtml(skill)}</button>`;
+                      })
+                      .join("")}
+                  </div>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+          </section>
+        `
+            : ""
+        }
+
+        ${
+          showEdu
+            ? `
+          <section class="resume-section">
+            <h3 class="resume-section-heading mono">EDUCATION & WORKING STYLE</h3>
+            <div class="resume-entries">
+              ${educationItems
+                .map(
+                  (edu) => `
+                <div class="resume-entry">
+                  <div class="resume-entry-top">
+                    <div>
+                      <div class="resume-entry-title">${escapeHtml(edu.role)}</div>
+                      <div class="resume-entry-org">${escapeHtml(edu.org)}</div>
+                    </div>
+                    <span class="resume-entry-period mono">${escapeHtml(edu.period)}</span>
+                  </div>
+                  <p class="resume-entry-desc">${escapeHtml(edu.summary)}</p>
+                </div>
+              `
+                )
+                .join("")}
+            </div>
+            <ul class="resume-bullets">
+              ${(DATA.workingStyle || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
+            </ul>
+          </section>
+        `
+            : ""
+        }
+      </article>
+    `;
+
+    $("#resume-copy-email", body)?.addEventListener("click", () => {
+      copyText(emailValue, "Email");
+    });
+
+    $("#resume-clear-skill", body)?.addEventListener("click", () => {
+      activeResumeSkill = "";
+      renderInteractiveResume();
+    });
+
+    $$("[data-skill-filter]", body).forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const nextSkill = btn.dataset.skillFilter || "";
+        activeResumeSkill = activeResumeSkill.toLowerCase() === nextSkill.toLowerCase() ? "" : nextSkill;
+        renderInteractiveResume();
+      });
+    });
+
+    $$("[data-open-proj]", body).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.openProj;
+        const year = btn.dataset.openYear;
+        const group = DATA.work.find((g) => g.year === year);
+        const proj = group?.items.find((p) => p.name === name);
+        if (proj) {
+          closeResumeModal();
+          openProjectModal(proj, year);
+        }
+      });
+    });
+  }
+
+  function setResumeTab(tab) {
+    activeResumeTab = tab === "pdf" ? "pdf" : "interactive";
+    const isPdf = activeResumeTab === "pdf";
+
+    $$("[data-resume-tab]").forEach((btn) => {
+      const active = btn.dataset.resumeTab === activeResumeTab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+
+    const filters = $("#resume-filters");
+    const interactiveBody = $("#resume-interactive-body");
+    const pdfWrap = $("#resume-pdf-wrap");
+    const pdfFrame = $("#resume-pdf-frame");
+
+    if (filters) filters.hidden = isPdf;
+    if (interactiveBody) interactiveBody.hidden = isPdf;
+    if (pdfWrap) pdfWrap.hidden = !isPdf;
+
+    if (isPdf && pdfFrame && !pdfFrame.getAttribute("src")) {
+      pdfFrame.setAttribute("src", pdfFrame.dataset.src || "Resume.pdf#view=FitH");
+    }
+  }
+
+  function setResumeSection(section) {
+    activeResumeSection = section || "all";
+    $$("[data-resume-section]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.resumeSection === activeResumeSection);
+    });
+    renderInteractiveResume();
+  }
+
+  function openResumeModal(initialTab = "interactive", initialSection = "all") {
+    const modal = $("#resume-modal");
+    if (!modal) return;
+    activeResumeSection = initialSection || "all";
+    activeResumeSkill = "";
+    setResumeSection(activeResumeSection);
+    setResumeTab(initialTab);
+    modal.hidden = false;
+    syncModalScrollLock();
+    setTimeout(() => $("#resume-close")?.focus(), 20);
+  }
+
+  function closeResumeModal() {
+    const modal = $("#resume-modal");
+    if (!modal) return;
+    if (document.activeElement && modal.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    modal.hidden = true;
+    syncModalScrollLock();
+  }
+
   // Command Palette
   let cmdSelected = 0;
   let cmdItems = [];
@@ -1090,9 +1458,14 @@
         }
       })),
       {
+        label: "Open Interactive Resume",
+        meta: "Interactive · Resume",
+        action: () => openResumeModal("interactive")
+      },
+      {
         label: "View Resume (PDF)",
-        meta: "Resume.pdf",
-        action: () => window.open("Resume.pdf", "_blank", "noopener,noreferrer")
+        meta: "PDF Preview",
+        action: () => openResumeModal("pdf")
       },
       {
         label: "Download Resume.pdf",
@@ -1153,6 +1526,7 @@
 
   function openCmdPalette() {
     $("#cmd-modal").hidden = false;
+    syncModalScrollLock();
     const input = $("#cmd-input");
     input.value = "";
     buildCommandItems("");
@@ -1160,7 +1534,12 @@
   }
 
   function closeCmdPalette() {
-    $("#cmd-modal").hidden = true;
+    const modal = $("#cmd-modal");
+    if (modal && document.activeElement && modal.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    if (modal) modal.hidden = true;
+    syncModalScrollLock();
   }
 
   // Back to Top visibility
@@ -1228,6 +1607,33 @@
     if (e.target.id === "lightbox-modal") closeLightbox();
   });
 
+  $("#hero-resume-link")?.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openResumeModal("interactive");
+  });
+
+  $("#resume-close")?.addEventListener("click", closeResumeModal);
+  $("#resume-modal")?.addEventListener("click", (e) => {
+    if (e.target.id === "resume-modal") closeResumeModal();
+  });
+  $("#resume-print")?.addEventListener("click", () => {
+    const frame = $("#resume-pdf-frame");
+    if (activeResumeTab === "pdf" && frame?.contentWindow) {
+      try {
+        frame.contentWindow.print();
+        return;
+      } catch (_) {}
+    }
+    window.open("Resume.pdf", "_blank", "noopener,noreferrer");
+  });
+  $$("[data-resume-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => setResumeTab(btn.dataset.resumeTab));
+  });
+  $$("[data-resume-section]").forEach((btn) => {
+    btn.addEventListener("click", () => setResumeSection(btn.dataset.resumeSection));
+  });
+
   $("#cmd-trigger")?.addEventListener("click", openCmdPalette);
   $("#cmd-modal")?.addEventListener("click", (e) => {
     if (e.target.id === "cmd-modal") closeCmdPalette();
@@ -1244,6 +1650,7 @@
 
     if (e.key === "Escape") {
       closeCmdPalette();
+      closeResumeModal();
       closeProjectModal();
       closeLightbox();
       return;

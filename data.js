@@ -356,8 +356,8 @@ window.PORTFOLIO_DATA = {
     },
     {
       name: "Instagram",
-      handle: "@kaviskarsoham6",
-      url: "https://www.instagram.com/kaviskarsoham6",
+      handle: "@sohmkaviskar",
+      url: "https://www.instagram.com/sohmkaviskar",
       icon: "instagram",
       iconSrc: "assets/figma/imgIconInstagram.svg"
     },
