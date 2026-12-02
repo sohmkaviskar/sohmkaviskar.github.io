@@ -486,9 +486,10 @@
   // 5. EXPERIENCE, SOCIALS, STACK, GREETING
   // -------------------------------------------------------------------------
   function renderExperience() {
-    $("#experience-container").innerHTML = DATA.experience
-      .map(
-        (exp) => `
+    $("#experience-container").innerHTML =
+      DATA.experience
+        .map(
+          (exp) => `
         <div class="exp-item">
           <div class="exp-top">
             <span class="exp-role">${escapeHtml(exp.role)}</span>
@@ -498,8 +499,17 @@
           <p class="exp-summary">${escapeHtml(exp.summary)}</p>
         </div>
       `
-      )
-      .join("");
+        )
+        .join("") +
+      `
+        <div class="exp-resume-bar">
+          <span class="exp-resume-label mono">Resume.pdf · 1 page</span>
+          <div class="exp-resume-actions">
+            <a class="exp-resume-btn" href="Resume.pdf" target="_blank" rel="noopener noreferrer">View PDF ↗</a>
+            <a class="exp-resume-btn" href="Resume.pdf" download="Soham-Kaviskar-Resume.pdf">Download ↓</a>
+          </div>
+        </div>
+      `;
   }
 
   function getSocialSvg(icon) {
@@ -1079,6 +1089,23 @@
           $("#creative")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       })),
+      {
+        label: "View Resume (PDF)",
+        meta: "Resume.pdf",
+        action: () => window.open("Resume.pdf", "_blank", "noopener,noreferrer")
+      },
+      {
+        label: "Download Resume.pdf",
+        meta: "PDF",
+        action: () => {
+          const a = document.createElement("a");
+          a.href = "Resume.pdf";
+          a.download = "Soham-Kaviskar-Resume.pdf";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      },
       {
         label: "Toggle Dark / Light Theme",
         meta: "3D Character",
